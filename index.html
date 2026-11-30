@@ -765,6 +765,7 @@
         ];
 
         let allProducts = [];
+        let featuredProductsList = [];
         let allBanners = [];
         let allAds = []; 
         let allCoupons = [...DEFAULT_SHEET_COUPONS];
@@ -786,6 +787,30 @@
         let currentDetailMediaIdx = 0;
         let isStoreRendered = false;
         let lastSuccessCredentials = null;
+
+        // 4 Fixed -> 4 Shuffled -> 4 Fixed -> 4 Shuffled പാറ്റേൺ
+        function applyAlternatingShuffle(productsList) {
+            const sorted = [...productsList].sort((a, b) => {
+                const orderA = Number(String(a['Display Order'] || 9999).replace(/[^0-9]/g, '')) || 9999;
+                const orderB = Number(String(b['Display Order'] || 9999).replace(/[^0-9]/g, '')) || 9999;
+                return orderA - orderB;
+            });
+
+            const result = [];
+            for (let i = 0; i < sorted.length; i += 4) {
+                const chunk = sorted.slice(i, i + 4);
+                const chunkIndex = Math.floor(i / 4);
+                // chunkIndex 0 (1-4): Fixed, 1 (5-8): Shuffled, 2 (9-12): Fixed, 3 (13-16): Shuffled...
+                if (chunkIndex % 2 === 1 && chunk.length > 1) {
+                    for (let j = chunk.length - 1; j > 0; j--) {
+                        const k = Math.floor(Math.random() * (j + 1));
+                        [chunk[j], chunk[k]] = [chunk[k], chunk[j]];
+                    }
+                }
+                result.push(...chunk);
+            }
+            return result;
+        }
 
         function saveCartToStorage() {
             localStorage.setItem('hadkart_cart', JSON.stringify(cart));
@@ -1075,6 +1100,7 @@
                     const parsed = JSON.parse(cached);
                     if (parsed.products && parsed.products.length) {
                         allProducts = parsed.products;
+                        featuredProductsList = applyAlternatingShuffle(allProducts);
                         allBanners = parsed.banners || [];
                         allAds = parsed.ads || []; 
                         if (parsed.coupons && parsed.coupons.length) allCoupons = parsed.coupons;
@@ -1129,7 +1155,14 @@
             
             storeDataFetchPromise.then(data => {
                 if (data && (data.status === "success" || data.products)) {
-                    allProducts = (data.products || []).filter(p => p['Product ID'] || p['Product Name']);
+                    const freshProducts = (data.products || []).filter(p => p['Product ID'] || p['Product Name']);
+                    const prevIds = allProducts.map(p => p['Product ID']).join(',');
+                    const newIds = freshProducts.map(p => p['Product ID']).join(',');
+
+                    allProducts = freshProducts;
+                    if (!featuredProductsList.length || prevIds !== newIds) {
+                        featuredProductsList = applyAlternatingShuffle(allProducts);
+                    }
                     allBanners = data.banners || [];
                     allAds = data.ads || []; 
                     if (Array.isArray(data.coupons)) allCoupons = data.coupons;
@@ -1511,7 +1544,11 @@
 
         function renderProducts() {
             const grid = document.getElementById('productsGrid');
-            let filtered = allProducts.filter(p => {
+            const baseSource = (currentSort === "default" && featuredProductsList.length === allProducts.length)
+                ? featuredProductsList
+                : allProducts;
+
+            let filtered = baseSource.filter(p => {
                 const name = String(p['Product Name'] || '').toLowerCase();
                 const desc = String(getDesc(p)).toLowerCase();
                 const tags = String(p['Tags'] || '').toLowerCase();
