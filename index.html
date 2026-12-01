@@ -100,6 +100,52 @@
         .apple-btn { background-color: #0071e3; color: white; border-radius: 980px; transition: all 0.2s ease; }
         .apple-btn:hover { background-color: #0077ed; transform: scale(1.02); }
         
+        /* hadkart Gradient Highlight Borders & Badge Animations */
+        .hourly-deal-card {
+            position: relative;
+            border-radius: 18px;
+            border: 2px solid transparent;
+            background:
+                linear-gradient(#ffffff, #ffffff) padding-box,
+                linear-gradient(135deg, #0071e3 0%, #38bdf8 45%, #4f46e5 100%) border-box;
+            box-shadow: 0 10px 26px rgba(0, 113, 227, 0.14);
+        }
+        .hourly-deal-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 16px 34px rgba(0, 113, 227, 0.22);
+        }
+
+        .daily-bundle-card {
+            position: relative;
+            border-radius: 18px;
+            border: 2px solid transparent;
+            background:
+                linear-gradient(#ffffff, #ffffff) padding-box,
+                linear-gradient(135deg, #0284c7 0%, #0071e3 50%, #1d1d1f 100%) border-box;
+            box-shadow: 0 10px 26px rgba(2, 132, 199, 0.15);
+        }
+        .daily-bundle-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 16px 34px rgba(2, 132, 199, 0.24);
+        }
+
+        @keyframes badgeFloat {
+            0%, 100% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(-3px) scale(1.04); }
+        }
+        @keyframes bundleCenterPulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.06); }
+        }
+        .hourly-badge-anim {
+            animation: badgeFloat 2.4s ease-in-out infinite;
+            filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.28));
+        }
+        .bundle-center-badge-anim {
+            animation: bundleCenterPulse 2.4s ease-in-out infinite;
+            filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.35));
+        }
+
         .pay-logo-btn {
             background: #ffffff;
             border: 1px solid rgba(203, 213, 225, 0.85);
@@ -755,6 +801,11 @@
         const RAZORPAY_LIVE_KEY = "rzp_live_3crrlxJYnfWJo9"; 
         const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzewUuTZVNQwWDrEk0xqOuxC84OaUahGgYvsPysdsuYT5Hoe-60VBVqD1YtPFpkREbjyQ/exec";
         const DATA_URL = "data.json";
+
+        // Uploaded Badge PNG URLs
+        const DEAL_OF_THE_HOUR_BADGE_URL = "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEirPcdJAAsF2_uLJ62NXFnwYACN8_TFkywmHPVHx8NDB8ANDzvZK95WizVE7t4FYh4LpPvTJRphswUww3NsohFJ6lIfCKx0DUHWj_IsfEJZf5z43O1r2IF4OR4YZ-LjtRUUUMqhdEDHDIhQ894Gymc9BKfqyg2PoR4uzRDsV7HNyfD1PG1738y7YqxozeO8/s1600/deal_of_this_hour_transparent.png";
+        const BUNDLE_OF_THE_DAY_BADGE_URL = "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEj4vmiu0cRICHsXqL9YrZ3lG_oFLJ9n4Pv92mBZ1ume7zLs7fQG2Q8InD3gIrPoodMQLAeKW4DvPC-3Hda8QKKt2Cut_9K0mElm45OpWrvFsigyOgfJOfAPpDeDbHJ3Xl-Wfww8BRHxDDnXvkWibrnR4P1qVHMqPU3-57EeeMCuqordDsU9WVc5NAneDMRs/s1600/bundle_of_the_day_design2_cutout.png";
+        const OFFER_DISCOUNT_RATE = 0.08; // 8% internal price reduction
         
         const storeDataFetchPromise = fetch(DATA_URL + "?t=" + Date.now())
             .then(res => res.json())
@@ -787,8 +838,8 @@
         let currentDetailMediaIdx = 0;
         let isStoreRendered = false;
         let lastSuccessCredentials = null;
+        let offerCountdownInterval = null;
 
-        // ഓരോ മിനിറ്റിനും വ്യത്യസ്തമായ Seed ഉണ്ടാക്കുന്ന വേഗതയേറിയ Random Generator
         function createSeededRandom(seed) {
             let a = seed >>> 0;
             return function() {
@@ -800,7 +851,155 @@
             };
         }
 
-        // Top 5 (തമ്മിൽ ഷഫിൾ) + ബാക്കിയുള്ളവയെല്ലാം (പൂർണ്ണമായി ഷഫിൾ) — ഓരോ മിനിറ്റിലും ക്രമം മാറും
+        function computeDiscountedPrice(rawPrice) {
+            const num = parsePrice(rawPrice);
+            if (num <= 0) return 0;
+            return Math.max(1, Math.round(num * (1 - OFFER_DISCOUNT_RATE)));
+        }
+
+        function getHourKey() {
+            const now = new Date();
+            const y = now.getFullYear();
+            const m = String(now.getMonth() + 1).padStart(2, '0');
+            const d = String(now.getDate()).padStart(2, '0');
+            const h = String(now.getHours()).padStart(2, '0');
+            return `${y}-${m}-${d}-${h}`;
+        }
+
+        function getDayKey() {
+            const now = new Date();
+            const y = now.getFullYear();
+            const m = String(now.getMonth() + 1).padStart(2, '0');
+            const d = String(now.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function hashStringToSeed(str) {
+            let hash = 2166136261;
+            for (let i = 0; i < str.length; i++) {
+                hash ^= str.charCodeAt(i);
+                hash = Math.imul(hash, 16777619);
+            }
+            return hash >>> 0;
+        }
+
+        function getHourlyDealProduct() {
+            if (!allProducts || !allProducts.length) return null;
+            const hourSeed = hashStringToSeed("HOURLY_DEAL_" + getHourKey());
+            const rng = createSeededRandom(hourSeed);
+            const idx = Math.floor(rng() * allProducts.length);
+            const baseProd = allProducts[idx];
+            const origPrice = parsePrice(baseProd['Sale Price']);
+            const discountedPrice = computeDiscountedPrice(origPrice);
+
+            return {
+                ...baseProd,
+                'Product ID': baseProd['Product ID'] || `PROD-${idx}`,
+                'Sale Price': discountedPrice,
+                'Regular Price': origPrice,
+                _isHourlyDeal: true,
+                _originalSalePrice: origPrice
+            };
+        }
+
+        function getDailyBundleProduct() {
+            if (!allProducts || allProducts.length < 2) return null;
+            const daySeed = hashStringToSeed("DAILY_BUNDLE_" + getDayKey());
+            const rng = createSeededRandom(daySeed);
+
+            const ordered = [...allProducts].sort((a, b) => {
+                const orderA = Number(String(a['Display Order'] || 9999).replace(/[^0-9]/g, '')) || 9999;
+                const orderB = Number(String(b['Display Order'] || 9999).replace(/[^0-9]/g, '')) || 9999;
+                return orderB - orderA;
+            });
+
+            const candidatePool = ordered.length >= 4
+                ? ordered.slice(0, Math.max(4, Math.ceil(ordered.length * 0.75)))
+                : ordered;
+
+            const firstIdx = Math.floor(rng() * candidatePool.length);
+            const p1 = candidatePool[firstIdx];
+
+            const remaining = candidatePool.filter(item => String(item['Product ID']) !== String(p1['Product ID']));
+            const fallbackPool = remaining.length ? remaining : allProducts.filter(item => String(item['Product ID']) !== String(p1['Product ID']));
+            const p2 = fallbackPool[Math.floor(rng() * fallbackPool.length)];
+
+            const p1Price = parsePrice(p1['Sale Price']);
+            const p2Price = parsePrice(p2['Sale Price']);
+            const combinedOriginalPrice = p1Price + p2Price;
+            const combinedDiscountedPrice = computeDiscountedPrice(combinedOriginalPrice);
+
+            const bundleId = `BUNDLE-${getDayKey()}-${p1['Product ID']}-${p2['Product ID']}`;
+            const p1Id = String(p1['Product ID'] || '');
+            const p2Id = String(p2['Product ID'] || '');
+            const combinedWelcome = [
+                p1['Welcome Message'] || p1['Access Link'] || p1['Email Message'] || '',
+                p2['Welcome Message'] || p2['Access Link'] || p2['Email Message'] || ''
+            ].filter(Boolean).join('\n\n---\n\n');
+
+            return {
+                'Product ID': bundleId,
+                'Product Name': `Bundle Offer: ${p1['Product Name']} + ${p2['Product Name']}`,
+                'Product Type': 'Bundle',
+                'Category': 'Daily Bundle',
+                'Product Description': `${p1['Product Name']} + ${p2['Product Name']}\n\n• ${p1['Product Name']}: ${getDesc(p1) || 'Included in daily bundle.'}\n\n• ${p2['Product Name']}: ${getDesc(p2) || 'Included in daily bundle.'}`,
+                'Sale Price': combinedDiscountedPrice,
+                'Regular Price': combinedOriginalPrice,
+                'Image URLs': [getFirstImage(p1), getFirstImage(p2)].filter(Boolean).join(','),
+                'Welcome Message': combinedWelcome,
+                _isDailyBundle: true,
+                _bundleItems: [p1, p2],
+                _bundleItemIds: [p1Id, p2Id].filter(Boolean)
+            };
+        }
+
+        function getRemainingHourCountdownText() {
+            const now = new Date();
+            const nextHour = new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours() + 1, 0, 0, 0);
+            const diffMs = Math.max(0, nextHour.getTime() - now.getTime());
+            const totalSec = Math.floor(diffMs / 1000);
+            const mins = Math.floor(totalSec / 60);
+            const secs = totalSec % 60;
+            return `${String(mins).padStart(2, '0')}m ${String(secs).padStart(2, '0')}s`;
+        }
+
+        function getRemainingDayCountdownText() {
+            const now = new Date();
+            const nextDay = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0, 0);
+            const diffMs = Math.max(0, nextDay.getTime() - now.getTime());
+            const totalSec = Math.floor(diffMs / 1000);
+            const hrs = Math.floor(totalSec / 3600);
+            const mins = Math.floor((totalSec % 3600) / 60);
+            const secs = totalSec % 60;
+            return `${String(hrs).padStart(2, '0')}h ${String(mins).padStart(2, '0')}m ${String(secs).padStart(2, '0')}s`;
+        }
+
+        function updateOfferCountdowns() {
+            const hourStr = getRemainingHourCountdownText();
+            const dayStr = getRemainingDayCountdownText();
+            document.querySelectorAll('.hourly-countdown-val').forEach(el => {
+                el.textContent = hourStr;
+            });
+            document.querySelectorAll('.bundle-countdown-val').forEach(el => {
+                el.textContent = dayStr;
+            });
+        }
+
+        function startOfferCountdownTicker() {
+            if (offerCountdownInterval) clearInterval(offerCountdownInterval);
+            updateOfferCountdowns();
+            offerCountdownInterval = setInterval(() => {
+                const now = new Date();
+                updateOfferCountdowns();
+                if (now.getMinutes() === 0 && now.getSeconds() === 0) {
+                    featuredProductsList = applyAlternatingShuffle(allProducts);
+                    if (!document.getElementById('storeSection').classList.contains('hidden')) {
+                        renderProducts();
+                    }
+                }
+            }, 1000);
+        }
+
         function applyAlternatingShuffle(productsList) {
             const sorted = [...productsList].sort((a, b) => {
                 const orderA = Number(String(a['Display Order'] || 9999).replace(/[^0-9]/g, '')) || 9999;
@@ -1141,7 +1340,9 @@
 
             if (sec === 'store') {
                 document.getElementById('storeSection').classList.remove('hidden');
-                if (updateHash) window.location.hash = 'store';
+                if (updateHash && window.location.hash !== '#store') {
+                    window.history.replaceState(null, '', '#store');
+                }
                 updateDynamicMetaTags("hadkart - Digital, Physical & Service Store", "Professional architectural designs, digital guides, and lifestyle products.", "https://hadkart.com/logo.png");
                 
                 if (!isStoreRendered) {
@@ -1158,13 +1359,18 @@
             const hash = window.location.hash;
             
             if (hasCache) {
-                if (hash.startsWith('#product=')) {
-                    const prodId = hash.replace('#product=', '');
+                if (hash === '#deal-of-this-hour') {
+                    viewProductDetail('__HOURLY_DEAL__', false);
+                } else if (hash === '#bundle-of-the-day') {
+                    viewProductDetail('__DAILY_BUNDLE__', false);
+                } else if (hash.startsWith('#product=')) {
+                    const prodId = decodeURIComponent(hash.replace('#product=', ''));
                     viewProductDetail(prodId, false);
                 } else {
                     showSection('store', false); 
                 }
                 updateCartUI();
+                startOfferCountdownTicker();
                 hidePageLoader(); 
             }
             
@@ -1182,26 +1388,27 @@
                         products: allProducts, banners: allBanners, coupons: allCoupons, ads: allAds
                     }));
                     
-                    if (!hasCache) {
-                        if (hash.startsWith('#product=')) {
-                            const prodId = hash.replace('#product=', '');
-                            viewProductDetail(prodId, false);
-                        } else {
-                            showSection('store', false);
-                        }
-                        updateCartUI();
-                        hidePageLoader();
-                    } else {
-                        if (!hash || hash === '#store') {
-                            renderBanners();
-                            renderProducts();
-                            isStoreRendered = true;
-                        } else {
-                            isStoreRendered = false;
-                        }
+                    const activeHash = window.location.hash;
+                    if (activeHash === '#deal-of-this-hour') {
+                        viewProductDetail('__HOURLY_DEAL__', false);
+                    } else if (activeHash === '#bundle-of-the-day') {
+                        viewProductDetail('__DAILY_BUNDLE__', false);
+                    } else if (activeHash.startsWith('#product=')) {
+                        const prodId = decodeURIComponent(activeHash.replace('#product=', ''));
+                        viewProductDetail(prodId, false);
+                    } else if (!hasCache) {
+                        showSection('store', false);
+                    } else if (!activeHash || activeHash === '#store') {
+                        renderBanners();
+                        renderProducts();
+                        isStoreRendered = true;
                     }
+
+                    updateCartUI();
+                    startOfferCountdownTicker();
+                    hidePageLoader();
                 } else {
-                    if(!hasCache) hidePageLoader();
+                    if (!hasCache) hidePageLoader();
                 }
             });
         }
@@ -1553,6 +1760,26 @@
             viewProductDetail(prodId);
         }
 
+        function buildSplitBundleMediaHtml(bundleObj) {
+            const items = bundleObj._bundleItems || [];
+            const img1 = items[0] ? optimizeImageUrl(getFirstImage(items[0]), 400) : optimizeImageUrl(getFirstImage(bundleObj), 400);
+            const img2 = items[1] ? optimizeImageUrl(getFirstImage(items[1]), 400) : img1;
+            const name1 = items[0] ? String(items[0]['Product Name'] || 'Item 1').replace(/"/g, '&quot;') : 'Item 1';
+            const name2 = items[1] ? String(items[1]['Product Name'] || 'Item 2').replace(/"/g, '&quot;') : 'Item 2';
+
+            return `
+                <div class="relative overflow-hidden bg-slate-100 aspect-square w-full grid grid-cols-2">
+                    <div class="relative w-full h-full overflow-hidden border-r border-white/80">
+                        <img src="${img1}" alt="${name1}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" loading="lazy">
+                    </div>
+                    <div class="relative w-full h-full overflow-hidden border-l border-white/80">
+                        <img src="${img2}" alt="${name2}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" loading="lazy">
+                    </div>
+                    <img src="${BUNDLE_OF_THE_DAY_BADGE_URL}" alt="Bundle of the Day" class="bundle-center-badge-anim absolute top-1/2 left-1/2 w-24 h-24 sm:w-28 sm:h-28 object-contain pointer-events-none z-10">
+                </div>
+            `;
+        }
+
         function renderProducts() {
             const grid = document.getElementById('productsGrid');
             const baseSource = (currentSort === "default" && featuredProductsList.length === allProducts.length)
@@ -1577,7 +1804,7 @@
             if (currentPage > totalPages) currentPage = totalPages;
 
             const start = (currentPage - 1) * ITEMS_PER_PAGE;
-            const paginatedItems = filtered.slice(start, start + ITEMS_PER_PAGE);
+            const paginatedItems = [...filtered.slice(start, start + ITEMS_PER_PAGE)];
 
             if (!paginatedItems.length) {
                 grid.innerHTML = `<div class="col-span-full py-12 text-center text-slate-400 text-xs">No matching products found.</div>`;
@@ -1585,10 +1812,36 @@
                 return;
             }
 
+            const hourlyDeal = getHourlyDealProduct();
+            const dailyBundle = getDailyBundleProduct();
+            const isStandardView = (!searchQuery && currentSort === "default" && paginatedItems.length >= 4);
+
+            const slotsToRender = paginatedItems.map((p, idx) => ({ item: p, kind: 'normal', origIdx: idx }));
+
+            if (isStandardView) {
+                const firstHourlyPos = 2;
+                const lastHourlyPos = Math.max(firstHourlyPos + 1, slotsToRender.length - 3);
+                const centerBundlePos = Math.floor(slotsToRender.length / 2);
+
+                if (hourlyDeal) {
+                    if (slotsToRender[firstHourlyPos]) {
+                        slotsToRender[firstHourlyPos] = { item: hourlyDeal, kind: 'hourly', origIdx: firstHourlyPos };
+                    }
+                    if (slotsToRender[lastHourlyPos] && lastHourlyPos !== centerBundlePos) {
+                        slotsToRender[lastHourlyPos] = { item: hourlyDeal, kind: 'hourly', origIdx: lastHourlyPos };
+                    }
+                }
+                if (dailyBundle && slotsToRender[centerBundlePos]) {
+                    slotsToRender[centerBundlePos] = { item: dailyBundle, kind: 'bundle', origIdx: centerBundlePos };
+                }
+            }
+
             const fragment = document.createDocumentFragment();
             let adCounter = 0; 
 
-            paginatedItems.forEach((p, index) => {
+            slotsToRender.forEach((slot, index) => {
+                const p = slot.item;
+                const kind = slot.kind;
                 const prodId = p['Product ID'] || `ITEM-${index}`;
                 const isWishlisted = wishlist.includes(prodId);
                 const badgeText = getBadgeText(p);
@@ -1598,21 +1851,72 @@
                 const imgUrl = optimizeImageUrl(getFirstImage(p), 500); 
                 const descText = getDesc(p);
                 const prodTags = getProductTagsArray(p);
-                const hasVideo = getAllMediaUrls(p).some(u => isVideoUrl(u));
+                const hasVideo = (kind === 'normal') && getAllMediaUrls(p).some(u => isVideoUrl(u));
 
                 const cardContainer = document.createElement('div');
-                cardContainer.className = "apple-card content-visibility-auto overflow-hidden flex flex-col justify-between group cursor-pointer";
-                cardContainer.onclick = () => viewProductDetail(prodId);
+                cardContainer.className = kind === 'hourly'
+                    ? "hourly-deal-card content-visibility-auto overflow-hidden flex flex-col justify-between group cursor-pointer"
+                    : (kind === 'bundle'
+                        ? "daily-bundle-card content-visibility-auto overflow-hidden flex flex-col justify-between group cursor-pointer"
+                        : "apple-card content-visibility-auto overflow-hidden flex flex-col justify-between group cursor-pointer");
+
+                cardContainer.onclick = () => {
+                    if (kind === 'hourly') {
+                        viewProductDetail('__HOURLY_DEAL__');
+                    } else if (kind === 'bundle') {
+                        viewProductDetail('__DAILY_BUNDLE__');
+                    } else {
+                        viewProductDetail(prodId);
+                    }
+                };
+
+                const addActionHandler = kind === 'hourly'
+                    ? `event.stopPropagation(); addToCart('__HOURLY_DEAL__');`
+                    : (kind === 'bundle'
+                        ? `event.stopPropagation(); addToCart('__DAILY_BUNDLE__');`
+                        : `event.stopPropagation(); addToCart('${prodId}');`);
+
+                const buyActionHandler = kind === 'hourly'
+                    ? `event.stopPropagation(); buyNow('__HOURLY_DEAL__');`
+                    : (kind === 'bundle'
+                        ? `event.stopPropagation(); buyNow('__DAILY_BUNDLE__');`
+                        : `event.stopPropagation(); buyNow('${prodId}');`);
+
+                const mediaBlockHtml = kind === 'bundle'
+                    ? buildSplitBundleMediaHtml(p)
+                    : `
+                        <div class="relative overflow-hidden bg-slate-100 aspect-square w-full">
+                            <img src="${imgUrl}" alt="${p['Product Name']}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" ${index < 4 ? 'fetchpriority="high"' : 'loading="lazy"'}>
+                            ${badgeText && kind !== 'hourly' ? `<span class="absolute top-3 left-3 ${badgeColor} text-white text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider shadow-md">${badgeText}</span>` : ''}
+                            ${kind === 'hourly' ? `<img src="${DEAL_OF_THE_HOUR_BADGE_URL}" alt="Deal of This Hour" class="hourly-badge-anim absolute bottom-2.5 left-2.5 w-20 h-20 sm:w-24 sm:h-24 object-contain pointer-events-none z-10">` : ''}
+                            ${hasVideo ? `<span class="absolute bottom-2.5 right-2.5 bg-black/70 text-white text-[10px] font-medium px-2.5 py-0.5 rounded-full flex items-center gap-1 backdrop-blur-xs"><i class="fa-solid fa-play text-[8px]"></i> Video</span>` : ''}
+                            <button onclick="event.stopPropagation(); toggleWishlist('${prodId}')" class="absolute top-3 right-3 w-7 h-7 bg-white/85 hover:bg-white rounded-full flex items-center justify-center text-slate-700 shadow-sm transition z-10">
+                                <i class="fa-${isWishlisted ? 'solid text-[#ff3b30]' : 'regular'} fa-heart text-xs"></i>
+                            </button>
+                        </div>
+                    `;
+
+                const priceAndTimerHtml = (kind === 'hourly' || kind === 'bundle')
+                    ? `
+                        <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                            <span class="bg-blue-50 text-[#0071e3] border border-[#0071e3]/25 px-2.5 py-0.5 rounded-full text-base font-extrabold tracking-tight">₹${salePrice.toLocaleString('en-IN')}</span>
+                            ${regPrice > salePrice ? `<span class="text-xs text-slate-400 line-through font-medium">₹${regPrice.toLocaleString('en-IN')}</span>` : ''}
+                        </div>
+                        <div class="flex items-center gap-1.5 text-[10.5px] font-semibold text-[#0071e3] mb-3">
+                            <i class="fa-regular fa-clock text-[10px]"></i>
+                            <span>Ends in</span>
+                            <span class="${kind === 'hourly' ? 'hourly-countdown-val' : 'bundle-countdown-val'} font-mono font-bold text-[#1d1d1f]">--:--</span>
+                        </div>
+                    `
+                    : `
+                        <div class="flex items-baseline gap-2 mb-3">
+                            <span class="text-base font-bold text-[#1d1d1f]">₹${salePrice.toLocaleString('en-IN')}</span>
+                            ${regPrice > salePrice ? `<span class="text-[11px] text-slate-400 line-through">₹${regPrice.toLocaleString('en-IN')}</span>` : ''}
+                        </div>
+                    `;
                 
                 cardContainer.innerHTML = `
-                    <div class="relative overflow-hidden bg-slate-100 aspect-square w-full">
-                        <img src="${imgUrl}" alt="${p['Product Name']}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" ${index < 4 ? 'fetchpriority="high"' : 'loading="lazy"'}>
-                        ${badgeText ? `<span class="absolute top-3 left-3 ${badgeColor} text-white text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider shadow-md">${badgeText}</span>` : ''}
-                        ${hasVideo ? `<span class="absolute bottom-2.5 right-2.5 bg-black/70 text-white text-[10px] font-medium px-2.5 py-0.5 rounded-full flex items-center gap-1 backdrop-blur-xs"><i class="fa-solid fa-play text-[8px]"></i> Video</span>` : ''}
-                        <button onclick="event.stopPropagation(); toggleWishlist('${prodId}')" class="absolute top-3 right-3 w-7 h-7 bg-white/85 hover:bg-white rounded-full flex items-center justify-center text-slate-700 shadow-sm transition">
-                            <i class="fa-${isWishlisted ? 'solid text-[#ff3b30]' : 'regular'} fa-heart text-xs"></i>
-                        </button>
-                    </div>
+                    ${mediaBlockHtml}
                     <div class="p-5 flex-1 flex flex-col justify-between bg-white">
                         <div>
                             <div class="flex items-center justify-between gap-2">
@@ -1628,15 +1932,12 @@
                             ` : ''}
                         </div>
                         <div class="mt-4 pt-3 border-t border-slate-100">
-                            <div class="flex items-baseline gap-2 mb-3">
-                                <span class="text-base font-bold text-[#1d1d1f]">₹${salePrice.toLocaleString('en-IN')}</span>
-                                ${regPrice > salePrice ? `<span class="text-[11px] text-slate-400 line-through">₹${regPrice.toLocaleString('en-IN')}</span>` : ''}
-                            </div>
+                            ${priceAndTimerHtml}
                             <div class="grid grid-cols-2 gap-2">
-                                <button onclick="event.stopPropagation(); addToCart('${prodId}')" class="bg-[#e8e8ed] hover:bg-[#d2d2d7] text-[#1d1d1f] py-2 rounded-full text-[11px] font-semibold transition flex items-center justify-center gap-1.5">
+                                <button onclick="${addActionHandler}" class="bg-[#e8e8ed] hover:bg-[#d2d2d7] text-[#1d1d1f] py-2 rounded-full text-[11px] font-semibold transition flex items-center justify-center gap-1.5">
                                     <i class="fa-solid fa-bag-shopping text-[10px]"></i> Add to Bag
                                 </button>
-                                <button onclick="event.stopPropagation(); buyNow('${prodId}')" class="apple-btn py-2 text-[11px] font-semibold transition flex items-center justify-center">
+                                <button onclick="${buyActionHandler}" class="apple-btn py-2 text-[11px] font-semibold transition flex items-center justify-center">
                                     Buy Now
                                 </button>
                             </div>
@@ -1672,6 +1973,7 @@
 
             grid.innerHTML = '';
             grid.appendChild(fragment);
+            updateOfferCountdowns();
             renderPagination(totalPages);
         }
 
@@ -1707,7 +2009,7 @@
             const len = currentDetailMediaList.length;
             currentDetailMediaIdx = ((index % len) + len) % len;
             const stage = document.getElementById('detailMediaStage');
-            const prod = allProducts.find(p => String(p['Product ID']) === String(currentActiveProductId));
+            const prod = findProductByAnyId(currentActiveProductId);
             const title = prod ? prod['Product Name'] : 'Product';
             if (stage) {
                 stage.innerHTML = renderMediaSlideElement(currentDetailMediaList[currentDetailMediaIdx], title);
@@ -1721,12 +2023,33 @@
             });
         }
 
+        function findProductByAnyId(id) {
+            if (!allProducts || !allProducts.length) return null;
+            if (id === '__HOURLY_DEAL__') return getHourlyDealProduct();
+            if (id === '__DAILY_BUNDLE__') return getDailyBundleProduct();
+            const hourly = getHourlyDealProduct();
+            if (hourly && String(hourly['Product ID']) === String(id)) return hourly;
+            const daily = getDailyBundleProduct();
+            if (daily && String(daily['Product ID']) === String(id)) return daily;
+            return allProducts.find(p => String(p['Product ID']) === String(id)) || null;
+        }
+
         function viewProductDetail(id, updateHash = true) {
-            const product = allProducts.find(p => String(p['Product ID']) === String(id));
+            const product = findProductByAnyId(id);
             if (!product) return;
 
-            currentActiveProductId = id;
-            if (updateHash) window.location.hash = `product=${id}`;
+            const resolvedId = product['Product ID'];
+            currentActiveProductId = resolvedId;
+            if (updateHash) {
+                const nextHash = id === '__HOURLY_DEAL__'
+                    ? '#deal-of-this-hour'
+                    : (id === '__DAILY_BUNDLE__'
+                        ? '#bundle-of-the-day'
+                        : `#product=${encodeURIComponent(resolvedId)}`);
+                if (window.location.hash !== nextHash) {
+                    window.location.hash = nextHash;
+                }
+            }
 
             const badgeText = getBadgeText(product);
             const badgeColor = getBadgeColorClass(product);
@@ -1739,30 +2062,39 @@
             currentDetailMediaIdx = 0;
 
             updateDynamicMetaTags(`${product['Product Name']} - hadkart`, descText.slice(0, 150), imgUrl);
-            trackStoreEvent('ViewContent', { content_ids: [id], content_name: product['Product Name'], value: salePrice, currency: 'INR' });
+            trackStoreEvent('ViewContent', { content_ids: [resolvedId], content_name: product['Product Name'], value: salePrice, currency: 'INR' });
 
-            recentlyViewed = recentlyViewed.filter(item => String(item['Product ID']) !== String(id));
-            recentlyViewed.unshift(product);
-            if (recentlyViewed.length > 10) recentlyViewed.pop();
-            localStorage.setItem('hadkart_recent', JSON.stringify(recentlyViewed));
+            if (!product._isDailyBundle) {
+                recentlyViewed = recentlyViewed.filter(item => String(item['Product ID']) !== String(resolvedId));
+                recentlyViewed.unshift(product);
+                if (recentlyViewed.length > 10) recentlyViewed.pop();
+                localStorage.setItem('hadkart_recent', JSON.stringify(recentlyViewed));
+            }
 
             document.getElementById('storeSection').classList.add('hidden');
             document.getElementById('accountSection').classList.add('hidden');
             document.getElementById('legalSection').classList.add('hidden');
             document.getElementById('productDetailSection').classList.remove('hidden');
 
+            const detailAddId = product._isHourlyDeal ? '__HOURLY_DEAL__' : (product._isDailyBundle ? '__DAILY_BUNDLE__' : resolvedId);
+
             const stickyBar = document.getElementById('mobileStickyBuyBar');
             const waFloat = document.getElementById('floatingWaContainer');
             if (stickyBar) {
                 document.getElementById('stickyBarTitle').textContent = product['Product Name'];
                 document.getElementById('stickyBarPrice').textContent = `₹${salePrice.toLocaleString('en-IN')}`;
-                document.getElementById('stickyAddBagBtn').onclick = () => { addToCart(product['Product ID']); openCartModal(); };
-                document.getElementById('stickyBuyNowBtn').onclick = () => { buyNow(product['Product ID']); };
+                document.getElementById('stickyAddBagBtn').onclick = () => { addToCart(detailAddId); openCartModal(); };
+                document.getElementById('stickyBuyNowBtn').onclick = () => { buyNow(detailAddId); };
                 stickyBar.classList.remove('hidden');
                 if (waFloat) { waFloat.classList.remove('bottom-6'); waFloat.classList.add('bottom-20'); }
             }
 
             const hasMultipleMedia = currentDetailMediaList.length > 1;
+            const timerBannerHtml = product._isHourlyDeal
+                ? `<div class="mb-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[#0071e3] bg-blue-50 px-3 py-1 rounded-full"><i class="fa-regular fa-clock"></i> Ends in <span class="hourly-countdown-val font-mono font-bold text-[#1d1d1f]">${getRemainingHourCountdownText()}</span></div>`
+                : (product._isDailyBundle
+                    ? `<div class="mb-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[#0071e3] bg-blue-50 px-3 py-1 rounded-full"><i class="fa-regular fa-clock"></i> Ends in <span class="bundle-countdown-val font-mono font-bold text-[#1d1d1f]">${getRemainingDayCountdownText()}</span></div>`
+                    : '');
 
             document.getElementById('productDetailContent').innerHTML = `
                 <div class="flex flex-col">
@@ -1795,10 +2127,11 @@
                             ${product['Category'] ? `<span class="text-xs text-slate-400">• ${product['Category']}</span>` : ''}
                         </div>
                         <h2 class="text-2xl md:text-3xl font-semibold text-[#1d1d1f] mt-2 tracking-tight">${product['Product Name']}</h2>
-                        <div class="text-2xl font-semibold text-[#1d1d1f] my-4">
-                            ₹${salePrice.toLocaleString('en-IN')}
-                            ${regPrice > salePrice ? `<span class="text-sm text-slate-400 line-through font-normal ml-2">₹${regPrice.toLocaleString('en-IN')}</span>` : ''}
+                        <div class="text-2xl font-bold text-[#1d1d1f] my-3 flex items-baseline gap-2.5">
+                            <span class="${(product._isHourlyDeal || product._isDailyBundle) ? 'bg-blue-50 text-[#0071e3] border border-[#0071e3]/25 px-3 py-1 rounded-full' : ''}">₹${salePrice.toLocaleString('en-IN')}</span>
+                            ${regPrice > salePrice ? `<span class="text-sm text-slate-400 line-through font-normal">₹${regPrice.toLocaleString('en-IN')}</span>` : ''}
                         </div>
+                        ${timerBannerHtml}
                         <p class="text-slate-600 text-xs leading-relaxed mb-6 whitespace-pre-line">${descText}</p>
                         
                         ${prodTags.length ? `
@@ -1812,10 +2145,10 @@
                     </div>
                     <div class="space-y-3">
                         <div class="grid grid-cols-2 gap-3">
-                            <button onclick="addToCart('${product['Product ID']}'); openCartModal();" class="bg-[#e8e8ed] hover:bg-[#d2d2d7] text-[#1d1d1f] py-3.5 text-xs font-semibold rounded-full transition flex items-center justify-center gap-2">
+                            <button onclick="addToCart('${detailAddId}'); openCartModal();" class="bg-[#e8e8ed] hover:bg-[#d2d2d7] text-[#1d1d1f] py-3.5 text-xs font-semibold rounded-full transition flex items-center justify-center gap-2">
                                 <i class="fa-solid fa-bag-shopping"></i> Add to Bag
                             </button>
-                            <button onclick="buyNow('${product['Product ID']}')" class="apple-btn py-3.5 text-xs font-semibold shadow-md">Buy Now</button>
+                            <button onclick="buyNow('${detailAddId}')" class="apple-btn py-3.5 text-xs font-semibold shadow-md">Buy Now</button>
                         </div>
                     </div>
                 </div>
@@ -1830,12 +2163,12 @@
 
             const currentTagsLower = prodTags.map(t => t.toLowerCase());
             const tagMatched = allProducts.filter(p => {
-                if (String(p['Product ID']) === String(id)) return false;
+                if (String(p['Product ID']) === String(resolvedId)) return false;
                 const pTags = getProductTagsArray(p).map(t => t.toLowerCase());
                 return pTags.some(t => currentTagsLower.includes(t));
             });
-            const sameType = allProducts.filter(p => String(p['Product ID']) !== String(id) && !tagMatched.includes(p) && (p['Category'] === product['Category'] || p['Product Type'] === product['Product Type']));
-            const others = allProducts.filter(p => String(p['Product ID']) !== String(id) && !tagMatched.includes(p) && !sameType.includes(p));
+            const sameType = allProducts.filter(p => String(p['Product ID']) !== String(resolvedId) && !tagMatched.includes(p) && (p['Category'] === product['Category'] || p['Product Type'] === product['Product Type']));
+            const others = allProducts.filter(p => String(p['Product ID']) !== String(resolvedId) && !tagMatched.includes(p) && !sameType.includes(p));
             const combinedRelated = [...tagMatched, ...sameType, ...others].slice(0, 10);
 
             const relatedGrid = document.getElementById('relatedProductsGrid');
@@ -1964,9 +2297,10 @@
         }
 
         function addToCart(id) {
-            const product = allProducts.find(p => String(p['Product ID']) === String(id));
+            const product = findProductByAnyId(id);
             if (!product) return;
-            const existing = cart.find(item => String(item['Product ID']) === String(id));
+            const targetId = String(product['Product ID']);
+            const existing = cart.find(item => String(item['Product ID']) === targetId);
             if (existing) {
                 existing.qty += 1;
             } else {
@@ -1974,14 +2308,14 @@
             }
             saveCartToStorage();
             updateCartUI();
-            trackStoreEvent('AddToCart', { content_ids: [id], content_name: product['Product Name'], value: parsePrice(product['Sale Price']), currency: 'INR' });
+            trackStoreEvent('AddToCart', { content_ids: [targetId], content_name: product['Product Name'], value: parsePrice(product['Sale Price']), currency: 'INR' });
             if (!document.getElementById('checkoutModal').classList.contains('hidden')) {
                 updateCheckoutFieldsAndRecommends();
             }
         }
 
         function buyNow(id) {
-            const product = allProducts.find(p => String(p['Product ID']) === String(id));
+            const product = findProductByAnyId(id);
             if (!product) return;
             cart = [{ ...product, qty: 1 }];
             saveCartToStorage();
@@ -2380,8 +2714,13 @@
                         welcomeMessage: item['Welcome Message'] || item['Access Link'] || item['Email Message'] || ''
                     });
                 }
+
+                const idsToRecord = (item._isDailyBundle && Array.isArray(item._bundleItemIds) && item._bundleItemIds.length)
+                    ? item._bundleItemIds
+                    : [item['Product ID']];
+
                 for (let q = 0; q < item.qty; q++) {
-                    purchasedItemIds.push(item['Product ID']);
+                    idsToRecord.forEach(singleId => purchasedItemIds.push(singleId));
                 }
             });
 
@@ -2841,11 +3180,13 @@
 
         function checkUrlHash() {
             const hash = window.location.hash;
-            if (hash.startsWith('#product=')) {
-                const prodId = hash.replace('#product=', '');
-                if (allProducts.length > 0) {
-                    viewProductDetail(prodId, false);
-                }
+            if (hash === '#deal-of-this-hour') {
+                viewProductDetail('__HOURLY_DEAL__', false);
+            } else if (hash === '#bundle-of-the-day') {
+                viewProductDetail('__DAILY_BUNDLE__', false);
+            } else if (hash.startsWith('#product=')) {
+                const prodId = decodeURIComponent(hash.replace('#product=', ''));
+                viewProductDetail(prodId, false);
             } else if (!hash || hash === '#store') {
                 showSection('store', false);
             }
