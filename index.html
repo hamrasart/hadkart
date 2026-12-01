@@ -812,9 +812,13 @@
         const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzewUuTZVNQwWDrEk0xqOuxC84OaUahGgYvsPysdsuYT5Hoe-60VBVqD1YtPFpkREbjyQ/exec";
         const DATA_URL = "data.json";
 
-        // Uploaded Badge PNG URLs
+        // Uploaded Badge & Optimized WebP Banner URLs
         const DEAL_OF_THE_HOUR_BADGE_URL = "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEirPcdJAAsF2_uLJ62NXFnwYACN8_TFkywmHPVHx8NDB8ANDzvZK95WizVE7t4FYh4LpPvTJRphswUww3NsohFJ6lIfCKx0DUHWj_IsfEJZf5z43O1r2IF4OR4YZ-LjtRUUUMqhdEDHDIhQ894Gymc9BKfqyg2PoR4uzRDsV7HNyfD1PG1738y7YqxozeO8/s1600/deal_of_this_hour_transparent.png";
         const BUNDLE_OF_THE_DAY_BADGE_URL = "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEj4vmiu0cRICHsXqL9YrZ3lG_oFLJ9n4Pv92mBZ1ume7zLs7fQG2Q8InD3gIrPoodMQLAeKW4DvPC-3Hda8QKKt2Cut_9K0mElm45OpWrvFsigyOgfJOfAPpDeDbHJ3Xl-Wfww8BRHxDDnXvkWibrnR4P1qVHMqPU3-57EeeMCuqordDsU9WVc5NAneDMRs/s1600/bundle_of_the_day_design2_cutout.png";
+
+        const DEAL_OF_THE_HOUR_WEBP_URL = "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjeOhU4SDfZwZcxWU0NgIAwRvtwAYCBDX0QedFRm38Mrmvq4FpBvqOKbFdE542VwhbO9VW_Snl_MPnEQmw5gJ0s4IjUaQU27idLpbQa55fKbUCvpNtx_Exe4zHOZXiLwxhk7ONkJOA7I7SiLmNAcny03ckiNYoq4IrVWagR2J_o7GA-zgATU-CNujPPzi8w/s1600/img-u7533579993030408791-1-edited.webp";
+        const BUNDLE_OF_THE_DAY_WEBP_URL = "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEj0R4UYqybJQH58zSX_5ndfDh_TCULvW5AiNtpammU0loD3ipZVFxZNOP-X5ImgmsctCv8BaFgd9mDu4vVeSaFb0rAzS1H-_NmyGcsJy7w_yqQIDoFHASvOlCx4mgcAlOe58XBJrs7dqBISr3GuwrSF7nrEc-pcIzlPZkOf3KEM9N2Ta0dL93JsrJC3BMMv/s1600/image_20261201_230049-24-40-24.webp";
+
         const OFFER_DISCOUNT_RATE = 0.08; // 8% internal discount on Sale Price
         
         const storeDataFetchPromise = fetch(DATA_URL + "?t=" + Date.now())
@@ -1260,7 +1264,7 @@
             if (url.includes('via.placeholder.com')) return url; 
             if (isVideoUrl(url)) return url; 
             if (url.includes('wsrv.nl')) return url;
-            return `https://wsrv.nl/?url=${encodeURIComponent(url)}&output=webp&w=${width}&q=80`;
+            return `https://wsrv.nl/?url=${encodeURIComponent(url)}&output=webp&w=${width}&q=75`;
         }
 
         function getFirstImage(p) {
@@ -1335,6 +1339,23 @@
 
         function getBannerLink(b) {
             return b['Redirect URL'] || b['Link URL'] || b['Link'] || b['URL'] || b['Target URL'] || '';
+        }
+
+        function resolveBannerImageSrc(b) {
+            const rawImg = b['Image URL'] || b['Image URLs'] || '';
+            const link = String(getBannerLink(b) || '').toLowerCase();
+            const title = String(b['Banner Title'] || b['Title'] || '').toLowerCase();
+
+            if (link.includes('#deal-of-this-hour') || title.includes('deal of this hour') || title.includes('deal of the hour')) {
+                return DEAL_OF_THE_HOUR_WEBP_URL;
+            }
+            if (link.includes('#bundle-of-the-day') || title.includes('bundle of the day')) {
+                return BUNDLE_OF_THE_DAY_WEBP_URL;
+            }
+            if (String(rawImg).toLowerCase().endsWith('.webp')) {
+                return rawImg;
+            }
+            return optimizeImageUrl(rawImg, 1000);
         }
 
         function updateDynamicMetaTags(title, desc, image) {
@@ -1533,8 +1554,7 @@
 
         function buildSingleBannerCard(b, heightClass, withLink = true) {
             if (!b) return '';
-            const rawImg = b['Image URL'] || b['Image URLs'] || '';
-            const img = optimizeImageUrl(rawImg, 1000);
+            const img = resolveBannerImageSrc(b);
             const title = b['Banner Title'] || b['Title'] || 'Featured Banner';
             const link = getBannerLink(b);
             
