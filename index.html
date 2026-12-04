@@ -319,7 +319,7 @@
                 <div class="apple-card bg-white p-4 h-80 skeleton rounded-2xl"></div>
             </div>
 
-            <!-- Pagination Controls -->
+            <!-- Infinite Scroll Sentinel Container -->
             <div id="paginationContainer" class="flex justify-center items-center flex-wrap gap-2 mt-12"></div>
 
             <!-- BOTTOM BANNERS -->
@@ -1746,6 +1746,7 @@
 
             updateActiveFilterBadge();
             showSection('store');
+            renderProducts();
             const exploreEl = document.getElementById('exploreHeader');
             if (exploreEl) exploreEl.scrollIntoView({ behavior: 'smooth' });
         }
@@ -1858,43 +1859,21 @@
             `;
         }
 
-        function renderProducts() {
+        // --- INFINITE SCROLL PRODUCT RENDERING ---
+        let currentFilteredProducts = [];
+        let renderedItemsCount = 0;
+        let globalAdCounter = 0;
+        let isLoadingMore = false;
+        let infiniteScrollObserver = null;
+        let isWishlistViewActive = false;
+
+        function appendProductBatch(batchItems, batchStartIndex) {
             const grid = document.getElementById('productsGrid');
-            const baseSource = (currentSort === "default" && featuredProductsList.length === allProducts.length)
-                ? featuredProductsList
-                : allProducts;
-
-            let filtered = baseSource.filter(p => {
-                const name = String(p['Product Name'] || '').toLowerCase();
-                const desc = String(getDesc(p)).toLowerCase();
-                const tags = String(p['Tags'] || '').toLowerCase();
-                const cat = String(p['Category'] || '').toLowerCase();
-                return name.includes(searchQuery) || desc.includes(searchQuery) || tags.includes(searchQuery) || cat.includes(searchQuery);
-            });
-
-            if (currentSort === "low-high") {
-                filtered.sort((a, b) => parsePrice(a['Sale Price']) - parsePrice(b['Sale Price']));
-            } else if (currentSort === "high-low") {
-                filtered.sort((a, b) => parsePrice(b['Sale Price']) - parsePrice(a['Sale Price']));
-            }
-
-            const totalPages = Math.ceil(filtered.length / ITEMS_PER_PAGE) || 1;
-            if (currentPage > totalPages) currentPage = totalPages;
-
-            const start = (currentPage - 1) * ITEMS_PER_PAGE;
-            const paginatedItems = [...filtered.slice(start, start + ITEMS_PER_PAGE)];
-
-            if (!paginatedItems.length) {
-                grid.innerHTML = `<div class="col-span-full py-12 text-center text-slate-400 text-xs">No matching products found.</div>`;
-                document.getElementById('paginationContainer').innerHTML = '';
-                return;
-            }
-
             const hourlyDeal = getHourlyDealProduct();
             const dailyBundle = getDailyBundleProduct();
-            const isStandardView = (!searchQuery && currentSort === "default" && paginatedItems.length >= 4);
+            const isStandardView = (!searchQuery && currentSort === "default" && batchItems.length >= 4);
 
-            const slotsToRender = paginatedItems.map((p, idx) => ({ item: p, kind: 'normal', origIdx: idx }));
+            const slotsToRender = batchItems.map((p, idx) => ({ item: p, kind: 'normal', origIdx: idx }));
 
             if (isStandardView) {
                 const firstHourlyPos = 2;
@@ -1915,18 +1894,18 @@
             }
 
             const fragment = document.createDocumentFragment();
-            let adCounter = 0; 
 
             slotsToRender.forEach((slot, index) => {
+                const globalIndex = batchStartIndex + index;
                 const p = slot.item;
                 const kind = slot.kind;
-                const prodId = p['Product ID'] || `ITEM-${index}`;
+                const prodId = p['Product ID'] || `ITEM-${globalIndex}`;
                 const isWishlisted = wishlist.includes(prodId);
                 const badgeText = getBadgeText(p);
                 const badgeColor = getBadgeColorClass(p);
                 const salePrice = parsePrice(p['Sale Price']);
                 const regPrice = parsePrice(p['Regular Price']);
-                const imgUrl = optimizeImageUrl(getFirstImage(p), 500); 
+                const imgUrl = optimizeImageUrl(getFirstImage(p), 500);
                 const descText = getDesc(p);
                 const prodTags = getProductTagsArray(p);
                 const hasVideo = (kind === 'normal') && getAllMediaUrls(p).some(u => isVideoUrl(u));
@@ -1964,7 +1943,7 @@
                     ? buildSplitBundleMediaHtml(p)
                     : `
                         <div class="relative overflow-hidden bg-slate-100 aspect-square w-full">
-                            <img src="${imgUrl}" alt="${p['Product Name']}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" ${index < 4 ? 'fetchpriority="high"' : 'loading="lazy"'}>
+                            <img src="${imgUrl}" alt="${p['Product Name']}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" ${globalIndex < 4 ? 'fetchpriority="high"' : 'loading="lazy"'}>
                             ${badgeText && kind !== 'hourly' ? `<span class="absolute top-3 left-3 ${badgeColor} text-white text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider shadow-md">${badgeText}</span>` : ''}
                             ${kind === 'hourly' ? `<img src="${DEAL_OF_THE_HOUR_BADGE_URL}" alt="Deal of This Hour" class="hourly-badge-anim absolute bottom-2.5 left-2.5 w-20 h-20 sm:w-24 sm:h-24 object-contain pointer-events-none z-10">` : ''}
                             ${hasVideo ? `<span class="absolute bottom-2.5 right-2.5 bg-black/70 text-white text-[10px] font-medium px-2.5 py-0.5 rounded-full flex items-center gap-1 backdrop-blur-xs"><i class="fa-solid fa-play text-[8px]"></i> Video</span>` : ''}
@@ -1992,7 +1971,7 @@
                             ${regPrice > salePrice ? `<span class="text-[11px] text-slate-400 line-through">₹${regPrice.toLocaleString('en-IN')}</span>` : ''}
                         </div>
                     `;
-                
+
                 cardContainer.innerHTML = `
                     ${mediaBlockHtml}
                     <div class="p-5 flex-1 flex flex-col justify-between bg-white">
@@ -2024,14 +2003,14 @@
                 `;
                 fragment.appendChild(cardContainer);
 
-                if ((index + 1) % 5 === 0 && allAds.length > 0) {
-                    const ad = allAds[adCounter % allAds.length];
+                if ((globalIndex + 1) % 5 === 0 && allAds.length > 0) {
+                    const ad = allAds[globalAdCounter % allAds.length];
                     const adLink = ad['Redirect URL'] || '#';
                     const adImg = optimizeImageUrl(ad['Image URL'], 500);
-                    
+
                     const adCard = document.createElement('div');
                     adCard.className = "apple-card content-visibility-auto overflow-hidden flex flex-col group relative bg-slate-100 cursor-pointer shadow-sm border border-slate-200/60";
-                    adCard.onclick = () => { if(adLink !== '#') window.location.href = adLink; };
+                    adCard.onclick = () => { if (adLink !== '#') window.location.href = adLink; };
                     adCard.innerHTML = `
                         <div class="relative overflow-hidden w-full flex-1 bg-slate-200">
                             <img src="${adImg}" alt="Advertisement" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" loading="lazy">
@@ -2045,41 +2024,116 @@
                         </div>
                     `;
                     fragment.appendChild(adCard);
-                    adCounter++;
+                    globalAdCounter++;
                 }
             });
 
-            grid.innerHTML = '';
             grid.appendChild(fragment);
             updateOfferCountdowns();
-            renderPagination(totalPages);
         }
 
-        function renderPagination(totalPages) {
+        function renderProducts(preserveCount = false) {
+            isWishlistViewActive = false;
+            const grid = document.getElementById('productsGrid');
+            const baseSource = (currentSort === "default" && featuredProductsList.length === allProducts.length)
+                ? featuredProductsList
+                : allProducts;
+
+            let filtered = baseSource.filter(p => {
+                const name = String(p['Product Name'] || '').toLowerCase();
+                const desc = String(getDesc(p)).toLowerCase();
+                const tags = String(p['Tags'] || '').toLowerCase();
+                const cat = String(p['Category'] || '').toLowerCase();
+                return name.includes(searchQuery) || desc.includes(searchQuery) || tags.includes(searchQuery) || cat.includes(searchQuery);
+            });
+
+            if (currentSort === "low-high") {
+                filtered.sort((a, b) => parsePrice(a['Sale Price']) - parsePrice(b['Sale Price']));
+            } else if (currentSort === "high-low") {
+                filtered.sort((a, b) => parsePrice(b['Sale Price']) - parsePrice(a['Sale Price']));
+            }
+
+            currentFilteredProducts = filtered;
+
+            if (!filtered.length) {
+                if (infiniteScrollObserver) infiniteScrollObserver.disconnect();
+                grid.innerHTML = `<div class="col-span-full py-12 text-center text-slate-400 text-xs">No matching products found.</div>`;
+                document.getElementById('paginationContainer').innerHTML = '';
+                renderedItemsCount = 0;
+                return;
+            }
+
+            const targetCount = preserveCount
+                ? Math.min(filtered.length, Math.max(ITEMS_PER_PAGE, renderedItemsCount))
+                : Math.min(filtered.length, ITEMS_PER_PAGE);
+
+            grid.innerHTML = '';
+            renderedItemsCount = 0;
+            globalAdCounter = 0;
+
+            while (renderedItemsCount < targetCount) {
+                const batch = currentFilteredProducts.slice(renderedItemsCount, renderedItemsCount + ITEMS_PER_PAGE);
+                appendProductBatch(batch, renderedItemsCount);
+                renderedItemsCount += batch.length;
+            }
+
+            setupInfiniteScrollSentinel();
+        }
+
+        function loadMoreProducts() {
+            if (isWishlistViewActive || isLoadingMore || renderedItemsCount >= currentFilteredProducts.length) return;
+            isLoadingMore = true;
+
+            const batch = currentFilteredProducts.slice(renderedItemsCount, renderedItemsCount + ITEMS_PER_PAGE);
+            appendProductBatch(batch, renderedItemsCount);
+            renderedItemsCount += batch.length;
+
+            isLoadingMore = false;
+            setupInfiniteScrollSentinel();
+        }
+
+        function setupInfiniteScrollSentinel() {
             const container = document.getElementById('paginationContainer');
-            if (totalPages <= 1) {
+            if (!container) return;
+
+            if (infiniteScrollObserver) {
+                infiniteScrollObserver.disconnect();
+                infiniteScrollObserver = null;
+            }
+
+            if (renderedItemsCount >= currentFilteredProducts.length) {
                 container.innerHTML = '';
                 return;
             }
-            let html = `<button onclick="changePage(${currentPage - 1})" ${currentPage === 1 ? 'disabled class="opacity-40 cursor-not-allowed px-3.5 py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-medium"' : 'class="px-3.5 py-1.5 bg-white hover:bg-slate-100 border border-slate-200 rounded-xl text-xs font-medium transition"'}><i class="fa-solid fa-chevron-left mr-1 text-[10px]"></i> Prev</button>`;
-            
-            for (let i = 1; i <= totalPages; i++) {
-                html += `<button onclick="changePage(${i})" class="w-8 h-8 rounded-xl text-xs font-semibold transition ${currentPage === i ? 'bg-[#1d1d1f] text-white shadow-sm' : 'bg-white hover:bg-slate-100 border border-slate-200 text-[#1d1d1f]'}">${i}</button>`;
-            }
-            
-            html += `<button onclick="changePage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled class="opacity-40 cursor-not-allowed px-3.5 py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-medium"' : 'class="px-3.5 py-1.5 bg-white hover:bg-slate-100 border border-slate-200 rounded-xl text-xs font-medium transition"'}>Next <i class="fa-solid fa-chevron-right ml-1 text-[10px]"></i></button>`;
-            container.innerHTML = html;
-        }
 
-        function changePage(p) {
-            currentPage = p;
-            renderProducts();
-            const exploreEl = document.getElementById('exploreHeader');
-            if (exploreEl) {
-                exploreEl.scrollIntoView({ behavior: 'smooth' });
-            } else {
-                window.scrollTo({ top: 0, behavior: 'smooth' });
+            if (!('IntersectionObserver' in window)) {
+                container.innerHTML = `<button onclick="loadMoreProducts()" class="apple-btn px-6 py-2.5 text-xs font-semibold shadow-sm">Load More Products</button>`;
+                return;
             }
+
+            container.innerHTML = `
+                <div id="infiniteScrollSentinel" class="flex items-center justify-center gap-2 py-3 text-xs text-slate-400">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#0071e3] animate-bounce" style="animation-delay: 0ms;"></span>
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#0071e3] animate-bounce" style="animation-delay: 150ms;"></span>
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#0071e3] animate-bounce" style="animation-delay: 300ms;"></span>
+                    <span class="ml-1 font-medium">Loading more products...</span>
+                </div>
+            `;
+
+            const sentinel = document.getElementById('infiniteScrollSentinel');
+            if (!sentinel) return;
+
+            infiniteScrollObserver = new IntersectionObserver((entries) => {
+                if (entries[0].isIntersecting) {
+                    loadMoreProducts();
+                }
+            }, {
+                root: null,
+                rootMargin: '250px 0px',
+                threshold: 0.01
+            });
+
+            infiniteScrollObserver.observe(sentinel);
         }
 
         function setDetailMediaSlide(index) {
@@ -2325,7 +2379,11 @@
             }
             localStorage.setItem('hadkart_wishlist', JSON.stringify(wishlist));
             updateWishlistBadge();
-            renderProducts();
+            if (isWishlistViewActive) {
+                openWishlistModal();
+            } else {
+                renderProducts(true);
+            }
         }
 
         function updateWishlistBadge() {
@@ -2339,6 +2397,8 @@
         }
 
         function openWishlistModal() {
+            isWishlistViewActive = true;
+            if (infiniteScrollObserver) infiniteScrollObserver.disconnect();
             searchQuery = "";
             updateActiveFilterBadge();
             const grid = document.getElementById('productsGrid');
