@@ -409,8 +409,8 @@
         </div>
     </section>
 
-    <!-- Interactive Live WhatsApp Chat Widget -->
-    <div id="floatingWaContainer" class="fixed bottom-6 right-6 z-50 flex flex-col items-end transition-all duration-300">
+    <!-- Interactive Live WhatsApp Chat Widget (Temporarily Hidden for Trial) -->
+    <div id="floatingWaContainer" style="display: none;" class="fixed bottom-6 right-6 z-50 flex flex-col items-end transition-all duration-300">
         <div id="whatsappPopupBox" class="bg-[#efeae2] rounded-2xl shadow-2xl border border-slate-200 mb-3 w-80 sm:w-84 overflow-hidden hidden transition-all duration-300 flex flex-col">
             <div class="bg-[#075e54] text-white p-3.5 flex items-center justify-between">
                 <div class="flex items-center gap-2.5">
@@ -689,7 +689,8 @@
                     </div>
                 </div>
 
-                <a href="https://wa.me/917907383944?text=Hi%20hadkart,%20I%20am%20facing%20issues%20with%20payment%20on%20checkout.%20Please%20help." target="_blank" class="w-full bg-[#34c759] hover:bg-[#30b552] text-white py-2.5 px-3 rounded-full font-medium text-xs flex items-center justify-center gap-2 shadow-sm transition">
+                <!-- Checkout Payment Issue WhatsApp Button (Temporarily Hidden for Trial) -->
+                <a id="checkoutWaHelpBtn" style="display: none;" href="https://wa.me/917907383944?text=Hi%20hadkart,%20I%20am%20facing%20issues%20with%20payment%20on%20checkout.%20Please%20help." target="_blank" class="w-full bg-[#34c759] hover:bg-[#30b552] text-white py-2.5 px-3 rounded-full font-medium text-xs flex items-center justify-center gap-2 shadow-sm transition">
                     <i class="fa-brands fa-whatsapp text-sm"></i> Having payment issue? Chat on WhatsApp
                 </a>
             </form>
@@ -1494,7 +1495,7 @@
 
         window.addEventListener('DOMContentLoaded', () => {
             updateNavAccountButton();
-            initWhatsAppSequence();
+            // initWhatsAppSequence(); // Temporarily paused while floating WhatsApp widget is hidden
             updateWishlistBadge();
             
             handleInitialLoad();
