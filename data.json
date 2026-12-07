@@ -526,6 +526,24 @@
       "Image URL": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgSfeY1H0-VGda6fw3izRqDlUVuACyfPK-zR2lDhTkeInHqYcQDXdb-PF9kjjv0rYGUSlYn1Yj-AXEUf20XxoPydtRb8EPisnWBPk7LDyHHnAbYnUCXpX5MbHTMf-rkomDAUtook3TcjI7JLiILAHlRwE4MCgtMks-nuocp8DNemu0WSbUHJRlDAcJaGqYS/s1600/erase_8_instagram.jpg",
       "Redirect URL": "https://instagram.com/hamrasart",
       "Status": "Active"
+    },
+    {
+      "Banner ID": "BN019",
+      "Banner Section": "Top-2",
+      "Slide Order": "1",
+      "Banner Title": "Deal of this hour",
+      "Image URL": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjvUf0lup6fKoZT6bwjv1C_CjamgvZ6g_HOjkoF5SA6XwK_sZ_iZCpbHJfAL-8nLzh0jEK7VChBV9X9XbvXvKNKiyvT_kLwfiTy9E_CnFUAOLu0PfbwpWGsiAYbyog2O8YYU6_kjPAz3nwaRPylEjx4d1V7LUtb9gkp2lAsQWXLa16MAb0tvanZ_SetCd-5/s1600/Hadkart%20Hourly%20Special%20Offer_optimized.webp",
+      "Redirect URL": "https://hadkart.com/#deal-of-this-hour",
+      "Status": "Active"
+    },
+    {
+      "Banner ID": "BN020",
+      "Banner Section": "Top-2",
+      "Slide Order": "2",
+      "Banner Title": "Bundle of the day",
+      "Image URL": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh8LeQQjykStRJ-ltZlrpr9DsYPgDpMpTbbR_BgtcmDtmqWpm1ghEl4g1Bali6LPkESsdBVRJ9ki1BmIIcHcY9-ITpYLVBfDOQ9MePkbI9lIdywHiFJNXFzy8A_ETOHFByNTRbbMpS7odM2qYzzeeXiX1K-ZS8OYDl253NjHkBS87QDXe9brTZANkEFle1P/s1600/HADkart_Bundle_of_the_Day_Rearranged_Optimized.webp",
+      "Redirect URL": "https://hadkart.com/#bundle-of-the-day",
+      "Status": "Active"
     }
   ],
   "coupons": [
