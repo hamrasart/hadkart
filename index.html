@@ -1343,20 +1343,26 @@
         }
 
         function resolveBannerImageSrc(b) {
-            const rawImg = b['Image URL'] || b['Image URLs'] || '';
+            const rawImg = String(b['Image URL'] || b['Image URLs'] || '').trim();
             const link = String(getBannerLink(b) || '').toLowerCase();
             const title = String(b['Banner Title'] || b['Title'] || '').toLowerCase();
 
+            // Google Sheet-ൽ Image URL നൽകിയിട്ടുണ്ടെങ്കിൽ അത് തന്നെ നേരിട്ട് ഉപയോഗിക്കുക
+            if (rawImg) {
+                if (rawImg.toLowerCase().endsWith('.webp')) {
+                    return rawImg;
+                }
+                return optimizeImageUrl(rawImg, 1000);
+            }
+
+            // Sheet-ൽ Image URL ഇല്ലാത്തപ്പോൾ മാത്രം Fallback ഉപയോഗിക്കുക
             if (link.includes('#deal-of-this-hour') || title.includes('deal of this hour') || title.includes('deal of the hour')) {
                 return DEAL_OF_THE_HOUR_WEBP_URL;
             }
             if (link.includes('#bundle-of-the-day') || title.includes('bundle of the day')) {
                 return BUNDLE_OF_THE_DAY_WEBP_URL;
             }
-            if (String(rawImg).toLowerCase().endsWith('.webp')) {
-                return rawImg;
-            }
-            return optimizeImageUrl(rawImg, 1000);
+            return 'https://via.placeholder.com/1000x430?text=hadkart';
         }
 
         function updateDynamicMetaTags(title, desc, image) {
@@ -1987,7 +1993,6 @@
             batchItems.forEach((p, idx) => {
                 const globalIndex = batchStartIndex + idx;
 
-                // Insert promo cards cleanly WITHOUT replacing any real product
                 if (isStandardView && isFirstBatchOfStore) {
                     if (hourlyDeal && idx === 2) {
                         fragment.appendChild(createProductCardElement(hourlyDeal, 'hourly', globalIndex));
