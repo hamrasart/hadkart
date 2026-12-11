@@ -44,14 +44,12 @@
 
         window.addEventListener('load', function() {
             setTimeout(function() {
-                // Google Tag Manager (GTM-KWH5MTR7)
                 window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
                 var gtmScript = document.createElement('script');
                 gtmScript.async = true;
                 gtmScript.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-KWH5MTR7';
                 document.head.appendChild(gtmScript);
 
-                // Microsoft Clarity (zhohclu7fe)
                 (function(c,l,a,r,i,t,y){
                     c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
                     t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
@@ -100,7 +98,6 @@
         .apple-btn { background-color: #0071e3; color: white; border-radius: 980px; transition: all 0.2s ease; }
         .apple-btn:hover { background-color: #0077ed; transform: scale(1.02); }
         
-        /* Animated hadkart Gradient Highlight Borders & Badge Animations */
         @keyframes borderFlowShift {
             0% { background-position: 0% 50%, 0% 50%; }
             50% { background-position: 0% 50%, 100% 50%; }
@@ -447,7 +444,7 @@
         <img id="lightboxImage" src="" class="max-w-full max-h-[90vh] object-contain rounded-xl shadow-2xl transition-transform duration-300 scale-95" draggable="false">
     </div>
 
-    <!-- Order Success Celebration Modal (With Instant Product Access Dropdowns & Account Button) -->
+    <!-- Order Success Celebration Modal (With PDF Open/Download + Instant Product Access Dropdowns + Account Button) -->
     <div id="orderSuccessModal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden flex items-center justify-center p-4">
         <div class="bg-white max-w-md w-full p-6 rounded-3xl shadow-2xl text-center border border-slate-100 relative max-h-[90vh] overflow-y-auto">
             <div class="w-16 h-16 bg-[#34c759]/15 text-[#34c759] rounded-full flex items-center justify-center mx-auto mb-3 text-3xl shadow-inner">
@@ -456,7 +453,18 @@
             <h3 class="text-xl font-bold text-[#1d1d1f] mb-1">Order Confirmed! 🎉</h3>
             <p class="text-xs text-slate-500 mb-4">Thank you for your purchase. We have sent your access links & login credentials to your email.</p>
             
-            <div id="orderSuccessDetails" class="bg-[#f5f5f7] p-3.5 rounded-2xl text-xs text-left space-y-1.5 mb-4 border border-slate-200/60"></div>
+            <div id="orderSuccessDetails" class="bg-[#f5f5f7] p-3.5 rounded-2xl text-xs text-left space-y-1.5 mb-3 border border-slate-200/60"></div>
+
+            <!-- Order Access PDF Section (Auto-Download + New Tab + Direct Button) -->
+            <div id="orderSuccessPdfWrapper" class="bg-blue-50/70 p-3.5 rounded-2xl text-xs text-left mb-4 border border-[#0071e3]/20 hidden">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                    <span class="font-semibold text-[#1d1d1f] flex items-center gap-1.5">
+                        <i class="fa-solid fa-file-pdf text-[#ff3b30]"></i> Order Access PDF
+                    </span>
+                    <span id="orderSuccessPdfStatusBadge" class="text-[10px] font-semibold text-[#0071e3]"></span>
+                </div>
+                <div id="orderSuccessPdfActions"></div>
+            </div>
 
             <!-- Instant Purchased Product Access Buttons (Accordion) -->
             <div id="orderSuccessProductsWrapper" class="text-left mb-4 hidden">
@@ -549,7 +557,7 @@
                     <textarea id="checkoutAddress" rows="3" placeholder="House Name, Post, District, PIN Code" class="w-full px-3 py-2 bg-[#f5f5f7] border-0 rounded-xl focus:ring-1 focus:ring-[#0071e3]"></textarea>
                 </div>
 
-                <!-- Recommended Add-ons (Single Row Swipeable + Prev/Next Arrows, Max 10) -->
+                <!-- Recommended Add-ons -->
                 <div id="checkoutRecommendedSection" class="pt-3 border-t border-slate-100 hidden">
                     <div class="flex justify-between items-center mb-2 gap-2">
                         <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Recommended Add-ons</span>
@@ -584,14 +592,13 @@
                 <!-- Primary Pay Now Button -->
                 <button type="submit" id="payButton" class="w-full apple-btn py-3.5 font-semibold transition shadow-sm text-xs">Pay Now</button>
 
-                <!-- 12 Clickable Payment Option Logos (Below Pay Now — Opens Razorpay Directly) -->
+                <!-- 12 Clickable Payment Option Logos -->
                 <div class="bg-[#f5f5f7] p-3 rounded-2xl border border-slate-200/60 space-y-2.5">
                     <div class="flex items-center justify-center gap-1.5 text-[11px] text-[#1d1d1f] font-semibold">
                         <i class="fa-solid fa-shield-halved text-[#34c759] text-sm"></i>
                         <span>100% Safe & Verified Razorpay Checkout</span>
                     </div>
                     <div class="grid grid-cols-4 gap-2">
-                        <!-- 1. GPay -->
                         <button type="button" onclick="triggerPaymentWithMethod('upi')" title="Pay with Google Pay" aria-label="Pay with Google Pay" class="pay-logo-btn">
                             <svg viewBox="0 0 64 26" class="h-5 w-auto" xmlns="http://www.w3.org/2000/svg">
                                 <path d="M18.6 13.2c0-.6-.1-1.2-.2-1.8H11v3.4h4.3c-.2 1-.8 1.9-1.6 2.5v2h2.6c1.5-1.4 2.3-3.5 2.3-6.1z" fill="#4285F4"/>
@@ -601,7 +608,6 @@
                                 <text x="23" y="17.8" font-family="Arial,sans-serif" font-weight="700" font-size="13.5" fill="#5F6368">Pay</text>
                             </svg>
                         </button>
-                        <!-- 2. PhonePe -->
                         <button type="button" onclick="triggerPaymentWithMethod('upi')" title="Pay with PhonePe" aria-label="Pay with PhonePe" class="pay-logo-btn">
                             <svg viewBox="0 0 88 26" class="h-5 w-auto" xmlns="http://www.w3.org/2000/svg">
                                 <circle cx="13" cy="13" r="11" fill="#5F259F"/>
@@ -609,14 +615,12 @@
                                 <text x="27" y="17" font-family="Arial,sans-serif" font-weight="700" font-size="12.5" fill="#5F259F">PhonePe</text>
                             </svg>
                         </button>
-                        <!-- 3. Paytm -->
                         <button type="button" onclick="triggerPaymentWithMethod('upi')" title="Pay with Paytm" aria-label="Pay with Paytm" class="pay-logo-btn">
                             <svg viewBox="0 0 72 24" class="h-4 w-auto" xmlns="http://www.w3.org/2000/svg">
                                 <text x="4" y="18" font-family="Arial,sans-serif" font-weight="900" font-size="17" fill="#002970">Pay</text>
                                 <text x="36" y="18" font-family="Arial,sans-serif" font-weight="900" font-size="17" fill="#00BAF2">tm</text>
                             </svg>
                         </button>
-                        <!-- 4. BHIM -->
                         <button type="button" onclick="triggerPaymentWithMethod('upi')" title="Pay with BHIM UPI" aria-label="Pay with BHIM UPI" class="pay-logo-btn">
                             <svg viewBox="0 0 74 24" class="h-4 w-auto" xmlns="http://www.w3.org/2000/svg">
                                 <text x="3" y="17.5" font-family="Arial,sans-serif" font-weight="900" font-style="italic" font-size="15.5" fill="#3B3F46">BHIM</text>
@@ -624,7 +628,6 @@
                                 <polygon points="57,4 65,12 57,20 60,12" fill="#008C45"/>
                             </svg>
                         </button>
-                        <!-- 5. UPI -->
                         <button type="button" onclick="triggerPaymentWithMethod('upi')" title="Pay with UPI" aria-label="Pay with UPI" class="pay-logo-btn">
                             <svg viewBox="0 0 64 24" class="h-4 w-auto" xmlns="http://www.w3.org/2000/svg">
                                 <text x="4" y="17.5" font-family="Arial,sans-serif" font-weight="900" font-style="italic" font-size="16" fill="#4A4A4A">UPI</text>
@@ -632,7 +635,6 @@
                                 <polygon points="46,4 55,12 46,20 49.5,12" fill="#097939"/>
                             </svg>
                         </button>
-                        <!-- 6. CRED -->
                         <button type="button" onclick="triggerPaymentWithMethod('upi')" title="Pay with CRED UPI" aria-label="Pay with CRED UPI" class="pay-logo-btn">
                             <svg viewBox="0 0 74 24" class="h-4 w-auto" xmlns="http://www.w3.org/2000/svg">
                                 <path d="M6 3h13v11.5L12.5 21 6 14.5V3z" fill="#1d1d1f"/>
@@ -640,7 +642,6 @@
                                 <text x="23" y="16.5" font-family="Arial,sans-serif" font-weight="800" letter-spacing="1.2" font-size="12.5" fill="#1d1d1f">CRED</text>
                             </svg>
                         </button>
-                        <!-- 7. WhatsApp Pay -->
                         <button type="button" onclick="triggerPaymentWithMethod('upi')" title="Pay with WhatsApp Pay" aria-label="Pay with WhatsApp Pay" class="pay-logo-btn">
                             <svg viewBox="0 0 78 26" class="h-5 w-auto" xmlns="http://www.w3.org/2000/svg">
                                 <circle cx="14" cy="13" r="10.5" fill="#25D366"/>
@@ -648,7 +649,6 @@
                                 <text x="28" y="17" font-family="Arial,sans-serif" font-weight="700" font-size="12" fill="#075E54">WA Pay</text>
                             </svg>
                         </button>
-                        <!-- 8. Amazon Pay -->
                         <button type="button" onclick="triggerPaymentWithMethod('wallet')" title="Pay with Amazon Pay" aria-label="Pay with Amazon Pay" class="pay-logo-btn">
                             <svg viewBox="0 0 88 26" class="h-5 w-auto" xmlns="http://www.w3.org/2000/svg">
                                 <text x="4" y="15" font-family="Arial,sans-serif" font-weight="800" font-size="12.5" fill="#232F3E">amazon</text>
@@ -657,13 +657,11 @@
                                 <path d="M46 17.8l3.5 1.4-1.5 3.3" fill="none" stroke="#FF9900" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
                             </svg>
                         </button>
-                        <!-- 9. Visa -->
                         <button type="button" onclick="triggerPaymentWithMethod('card')" title="Pay with Visa Card" aria-label="Pay with Visa Card" class="pay-logo-btn">
                             <svg viewBox="0 0 64 24" class="h-4 w-auto" xmlns="http://www.w3.org/2000/svg">
                                 <text x="32" y="18" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-style="italic" font-size="18" fill="#1A1F71">VISA</text>
                             </svg>
                         </button>
-                        <!-- 10. Mastercard -->
                         <button type="button" onclick="triggerPaymentWithMethod('card')" title="Pay with Mastercard" aria-label="Pay with Mastercard" class="pay-logo-btn">
                             <svg viewBox="0 0 56 28" class="h-5 w-auto" xmlns="http://www.w3.org/2000/svg">
                                 <circle cx="21" cy="14" r="10.5" fill="#EB001B"/>
@@ -671,7 +669,6 @@
                                 <path d="M28 5.9a10.5 10.5 0 0 0 0 16.2 10.5 10.5 0 0 0 0-16.2z" fill="#FF5F00"/>
                             </svg>
                         </button>
-                        <!-- 11. RuPay -->
                         <button type="button" onclick="triggerPaymentWithMethod('card')" title="Pay with RuPay Card" aria-label="Pay with RuPay Card" class="pay-logo-btn">
                             <svg viewBox="0 0 80 24" class="h-4 w-auto" xmlns="http://www.w3.org/2000/svg">
                                 <text x="3" y="17.5" font-family="Arial,sans-serif" font-weight="900" font-style="italic" font-size="15.5" fill="#1D2B64">RuPay</text>
@@ -679,7 +676,6 @@
                                 <polygon points="65,5 73,12 65,19 68,12" fill="#097939"/>
                             </svg>
                         </button>
-                        <!-- 12. NetBanking -->
                         <button type="button" onclick="triggerPaymentWithMethod('netbanking')" title="Pay with NetBanking" aria-label="Pay with NetBanking" class="pay-logo-btn">
                             <svg viewBox="0 0 86 26" class="h-5 w-auto" xmlns="http://www.w3.org/2000/svg">
                                 <path d="M13 4L3 9.5h20L13 4zm-7 7v7h2.5v-7H6zm5.5 0v7H14v-7h-2.5zm5.5 0v7h2.5v-7H17zM3 20v2h20v-2H3z" fill="#0071e3"/>
@@ -813,14 +809,13 @@
         const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzewUuTZVNQwWDrEk0xqOuxC84OaUahGgYvsPysdsuYT5Hoe-60VBVqD1YtPFpkREbjyQ/exec";
         const DATA_URL = "data.json";
 
-        // Uploaded Badge & Optimized WebP Banner URLs
         const DEAL_OF_THE_HOUR_BADGE_URL = "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEirPcdJAAsF2_uLJ62NXFnwYACN8_TFkywmHPVHx8NDB8ANDzvZK95WizVE7t4FYh4LpPvTJRphswUww3NsohFJ6lIfCKx0DUHWj_IsfEJZf5z43O1r2IF4OR4YZ-LjtRUUUMqhdEDHDIhQ894Gymc9BKfqyg2PoR4uzRDsV7HNyfD1PG1738y7YqxozeO8/s1600/deal_of_this_hour_transparent.png";
         const BUNDLE_OF_THE_DAY_BADGE_URL = "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEj4vmiu0cRICHsXqL9YrZ3lG_oFLJ9n4Pv92mBZ1ume7zLs7fQG2Q8InD3gIrPoodMQLAeKW4DvPC-3Hda8QKKt2Cut_9K0mElm45OpWrvFsigyOgfJOfAPpDeDbHJ3Xl-Wfww8BRHxDDnXvkWibrnR4P1qVHMqPU3-57EeeMCuqordDsU9WVc5NAneDMRs/s1600/bundle_of_the_day_design2_cutout.png";
 
         const DEAL_OF_THE_HOUR_WEBP_URL = "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjeOhU4SDfZwZcxWU0NgIAwRvtwAYCBDX0QedFRm38Mrmvq4FpBvqOKbFdE542VwhbO9VW_Snl_MPnEQmw5gJ0s4IjUaQU27idLpbQa55fKbUCvpNtx_Exe4zHOZXiLwxhk7ONkJOA7I7SiLmNAcny03ckiNYoq4IrVWagR2J_o7GA-zgATU-CNujPPzi8w/s1600/img-u7533579993030408791-1-edited.webp";
         const BUNDLE_OF_THE_DAY_WEBP_URL = "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEj0R4UYqybJQH58zSX_5ndfDh_TCULvW5AiNtpammU0loD3ipZVFxZNOP-X5ImgmsctCv8BaFgd9mDu4vVeSaFb0rAzS1H-_NmyGcsJy7w_yqQIDoFHASvOlCx4mgcAlOe58XBJrs7dqBISr3GuwrSF7nrEc-pcIzlPZkOf3KEM9N2Ta0dL93JsrJC3BMMv/s1600/image_20261201_230049-24-40-24.webp";
 
-        const OFFER_DISCOUNT_RATE = 0.08; // 8% internal discount on Sale Price
+        const OFFER_DISCOUNT_RATE = 0.08;
         
         const storeDataFetchPromise = fetch(DATA_URL + "?t=" + Date.now())
             .then(res => res.json())
@@ -853,9 +848,10 @@
         let currentDetailMediaIdx = 0;
         let isStoreRendered = false;
         let lastSuccessCredentials = null;
+        let activeSuccessPdfUrl = "";
+        let activeSuccessPdfFileName = "HADKART_Order_Access.pdf";
         let offerCountdownInterval = null;
-
-        function createSeededRandom(seed) {
+function createSeededRandom(seed) {
             let a = seed >>> 0;
             return function() {
                 a |= 0;
@@ -1347,7 +1343,6 @@
             const link = String(getBannerLink(b) || '').toLowerCase();
             const title = String(b['Banner Title'] || b['Title'] || '').toLowerCase();
 
-            // Google Sheet-ൽ Image URL നൽകിയിട്ടുണ്ടെങ്കിൽ അത് തന്നെ നേരിട്ട് ഉപയോഗിക്കുക
             if (rawImg) {
                 if (rawImg.toLowerCase().endsWith('.webp')) {
                     return rawImg;
@@ -1355,7 +1350,6 @@
                 return optimizeImageUrl(rawImg, 1000);
             }
 
-            // Sheet-ൽ Image URL ഇല്ലാത്തപ്പോൾ മാത്രം Fallback ഉപയോഗിക്കുക
             if (link.includes('#deal-of-this-hour') || title.includes('deal of this hour') || title.includes('deal of the hour')) {
                 return DEAL_OF_THE_HOUR_WEBP_URL;
             }
@@ -1501,7 +1495,6 @@
 
         window.addEventListener('DOMContentLoaded', () => {
             updateNavAccountButton();
-            // initWhatsAppSequence(); // Temporarily paused while floating WhatsApp widget is hidden
             updateWishlistBadge();
             
             handleInitialLoad();
@@ -1866,7 +1859,6 @@
             `;
         }
 
-        // --- INFINITE SCROLL PRODUCT RENDERING (NO PRODUCT REPLACED OR DROPPED) ---
         let currentFilteredProducts = [];
         let renderedItemsCount = 0;
         let globalAdCounter = 0;
@@ -2982,6 +2974,95 @@
             }
         }
 
+        function extractPdfUrlFromBackendData(data) {
+            if (!data || typeof data !== 'object') return "";
+            const directCandidates = [
+                data.pdfUrl,
+                data.pdfDownloadUrl,
+                data.downloadUrl,
+                data.accessPdfUrl,
+                data.pdf_url,
+                data.download_url
+            ];
+            for (const cand of directCandidates) {
+                if (cand && typeof cand === 'string' && cand.trim().startsWith('http')) {
+                    return cand.trim();
+                }
+            }
+            if (data.pdfInfo && typeof data.pdfInfo === 'object') {
+                const nestedUrl = data.pdfInfo.downloadUrl || data.pdfInfo.pdfUrl || data.pdfInfo.url;
+                if (nestedUrl && String(nestedUrl).trim().startsWith('http')) {
+                    return String(nestedUrl).trim();
+                }
+            }
+            const fileId = data.pdfFileId || data.fileId || (data.pdfInfo && data.pdfInfo.fileId) || "";
+            if (fileId && String(fileId).trim()) {
+                return `https://drive.usercontent.google.com/u/0/uc?id=${encodeURIComponent(String(fileId).trim())}&export=download`;
+            }
+            return "";
+        }
+
+        function triggerPdfDownloadAndNewTab(pdfUrl, fileName = "HADKART_Access.pdf") {
+            if (!pdfUrl) return;
+
+            try {
+                const dlLink = document.createElement('a');
+                dlLink.href = pdfUrl;
+                dlLink.setAttribute('download', fileName);
+                dlLink.target = '_blank';
+                dlLink.rel = 'noopener noreferrer';
+                document.body.appendChild(dlLink);
+                dlLink.click();
+                document.body.removeChild(dlLink);
+            } catch (e) {
+                console.warn("Auto download trigger failed:", e);
+            }
+
+            try {
+                const newTab = window.open(pdfUrl, '_blank', 'noopener,noreferrer');
+                if (newTab) {
+                    newTab.opener = null;
+                }
+            } catch (e) {
+                console.warn("New tab open failed:", e);
+            }
+        }
+
+        function renderOrderSuccessPdfSection(pdfUrl, fileName) {
+            const wrapper = document.getElementById('orderSuccessPdfWrapper');
+            const badge = document.getElementById('orderSuccessPdfStatusBadge');
+            const actionsEl = document.getElementById('orderSuccessPdfActions');
+            if (!wrapper || !badge || !actionsEl) return;
+
+            wrapper.classList.remove('hidden');
+
+            if (pdfUrl) {
+                activeSuccessPdfUrl = pdfUrl;
+                activeSuccessPdfFileName = fileName || "HADKART_Order_Access.pdf";
+                badge.className = "text-[10px] font-semibold text-[#34c759]";
+                badge.innerHTML = `<i class="fa-solid fa-check-circle mr-0.5"></i> Ready`;
+
+                const safeUrlJs = activeSuccessPdfUrl.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                const safeNameJs = activeSuccessPdfFileName.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+
+                actionsEl.innerHTML = `
+                    <a href="${activeSuccessPdfUrl}" target="_blank" rel="noopener noreferrer" onclick="triggerPdfDownloadAndNewTab('${safeUrlJs}', '${safeNameJs}'); return false;" class="w-full bg-[#0071e3] hover:bg-[#0077ed] text-white py-2.5 px-4 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 shadow-sm transition">
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i> Open / Download Access PDF
+                    </a>
+                    <p class="text-[10px] text-slate-500 mt-1.5 text-center">Auto-download & new tab triggered. Tap above if your browser blocked pop-ups.</p>
+                `;
+            } else {
+                activeSuccessPdfUrl = "";
+                badge.className = "text-[10px] font-semibold text-slate-500";
+                badge.textContent = "Sent via Email & Account";
+                actionsEl.innerHTML = `
+                    <div class="text-[11px] text-slate-600 bg-white/80 p-2.5 rounded-xl border border-slate-200/70">
+                        Your PDF has been dispatched to your email & WhatsApp. You can also view all product access details below or in <strong>My Account</strong>.
+                    </div>
+                `;
+            }
+        }
+
         function renderSuccessProductAccordions(items, isLoading = false, expandedIndices = []) {
             const wrapper = document.getElementById('orderSuccessProductsWrapper');
             const listEl = document.getElementById('orderSuccessProductsList');
@@ -3037,7 +3118,7 @@
             return expanded;
         }
 
-        async function syncOrderAccessAndAccount(email, password, orderId, fallbackItems) {
+        async function syncOrderAccessAndAccount(email, password, orderId, fallbackItems, currentPdfUrl = "", currentPdfFileName = "HADKART_Order_Access.pdf") {
             try {
                 const res = await fetch(SCRIPT_URL, {
                     method: "POST",
@@ -3057,6 +3138,11 @@
                         renderSuccessProductAccordions(matchedOrder.items, false, expanded);
                     } else {
                         renderSuccessProductAccordions(fallbackItems, false, expanded);
+                    }
+
+                    if (!currentPdfUrl && matchedOrder && matchedOrder.pdfUrl) {
+                        renderOrderSuccessPdfSection(matchedOrder.pdfUrl, currentPdfFileName);
+                        triggerPdfDownloadAndNewTab(matchedOrder.pdfUrl, currentPdfFileName);
                     }
                     return;
                 }
@@ -3102,6 +3188,16 @@
 
                     lastSuccessCredentials = { email: orderData.email, password: data.password };
 
+                    const safeOrderSlug = String(data.orderId || 'Order').replace(/[^a-zA-Z0-9_-]/g, '_');
+                    const pdfFileName = data.pdfFileName || (data.pdfInfo && data.pdfInfo.fileName) || `HADKART_${safeOrderSlug}_Access.pdf`;
+                    const resolvedPdfUrl = extractPdfUrlFromBackendData(data);
+
+                    if (resolvedPdfUrl) {
+                        triggerPdfDownloadAndNewTab(resolvedPdfUrl, pdfFileName);
+                    }
+
+                    renderOrderSuccessPdfSection(resolvedPdfUrl, pdfFileName);
+
                     const detailsBox = document.getElementById('orderSuccessDetails');
                     if (detailsBox) {
                         detailsBox.innerHTML = `
@@ -3117,7 +3213,7 @@
 
                     document.getElementById('orderSuccessModal').classList.remove('hidden');
 
-                    syncOrderAccessAndAccount(orderData.email, data.password, data.orderId, initialItems);
+                    syncOrderAccessAndAccount(orderData.email, data.password, data.orderId, initialItems, resolvedPdfUrl, pdfFileName);
 
                     cart = [];
                     saveCartToStorage();
