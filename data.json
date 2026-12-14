@@ -765,24 +765,31 @@
   ],
   "coupons": [
     {
+      "Coupon Code": "OFFER05",
+      "Discount Type": "Percentage",
+      "Discount Value": "5",
+      "Minimum Order Amount": "₹100",
+      "Status": "Active"
+    },
+    {
       "Coupon Code": "OFFER10",
       "Discount Type": "Percentage",
       "Discount Value": "10",
-      "Minimum Order Amount": "₹100",
+      "Minimum Order Amount": "₹499",
       "Status": "Active"
     },
     {
       "Coupon Code": "WELCOME12",
       "Discount Type": "Percentage",
       "Discount Value": "12",
-      "Minimum Order Amount": "₹290",
+      "Minimum Order Amount": "₹599",
       "Status": "Active"
     },
     {
       "Coupon Code": "WELCOME18",
       "Discount Type": "Percentage",
       "Discount Value": "18",
-      "Minimum Order Amount": "₹999",
+      "Minimum Order Amount": "₹1,499",
       "Status": "Active"
     },
     {
