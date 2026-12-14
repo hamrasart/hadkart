@@ -805,6 +805,13 @@
       "Discount Value": "25",
       "Minimum Order Amount": "₹2,999",
       "Status": "Active"
+    },
+    {
+      "Coupon Code": "OFFER30",
+      "Discount Type": "Percentage",
+      "Discount Value": "30",
+      "Minimum Order Amount": "₹3,999",
+      "Status": "Active"
     }
   ],
   "ads": [
