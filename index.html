@@ -444,6 +444,47 @@
         <img id="lightboxImage" src="" class="max-w-full max-h-[90vh] object-contain rounded-xl shadow-2xl transition-transform duration-300 scale-95" draggable="false">
     </div>
 
+    <!-- PAY WHAT YOU WANT / DONATE FLEX MODAL -->
+    <div id="hkDonateModal" class="fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm hidden flex items-center justify-center p-4" onclick="if(event.target===this) closeDonateModal()">
+        <div class="bg-white max-w-md w-full p-6 rounded-3xl shadow-2xl border border-slate-100 relative max-h-[92vh] overflow-y-auto">
+            <button type="button" onclick="closeDonateModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700 text-lg"><i class="fa-solid fa-xmark"></i></button>
+            <div class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#34c759] bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full mb-2">
+                <i class="fa-solid fa-gift"></i> Free · Donate Optional
+            </div>
+            <h3 id="hkDmTitle" class="text-base font-bold text-[#1d1d1f] mb-1.5 pr-6">Support this release?</h3>
+            <p class="text-xs text-slate-600 leading-relaxed mb-4">
+                ഇത് സീറോ (₹0) ആക്കിയാൽ നിങ്ങൾക്ക് ഫ്രീ ആയിട്ട് ഡൗൺലോഡ് ചെയ്യാം. സപ്പോർട്ട് ചെയ്യാൻ താല്പര്യമുണ്ടെങ്കിൽ ഏതെങ്കിലും ബട്ടൺ ക്ലിക്ക് ചെയ്യുകയോ കസ്റ്റം എമൗണ്ട് ചേർക്കുകയോ ചെയ്യാം — ചെക്ക്ഔട്ട് ചെയ്യുമ്പോൾ ആ തുക തന്നെ പേയ്മെന്റ് ചെയ്യാം.
+            </p>
+
+            <div id="hkDmPresets" class="grid grid-cols-3 gap-2 mb-3">
+                <button type="button" data-amt="0" onclick="selectDonatePreset(0)" class="py-2.5 px-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-[#1d1d1f] hover:border-[#0071e3] transition">₹0 Free</button>
+                <button type="button" data-amt="10" onclick="selectDonatePreset(10)" class="py-2.5 px-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-[#1d1d1f] hover:border-[#0071e3] transition">₹10</button>
+                <button type="button" data-amt="50" onclick="selectDonatePreset(50)" class="py-2.5 px-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-[#1d1d1f] hover:border-[#0071e3] transition">₹50</button>
+                <button type="button" data-amt="100" onclick="selectDonatePreset(100)" class="py-2.5 px-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-[#1d1d1f] hover:border-[#0071e3] transition">₹100</button>
+                <button type="button" data-amt="500" onclick="selectDonatePreset(500)" class="py-2.5 px-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-[#1d1d1f] hover:border-[#0071e3] transition">₹500</button>
+                <button type="button" data-amt="1000" onclick="selectDonatePreset(1000)" class="py-2.5 px-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-[#1d1d1f] hover:border-[#0071e3] transition">₹1000</button>
+            </div>
+
+            <button id="hkCustomAmtBtn" type="button" onclick="toggleDonateCustomInput()" class="w-full py-2.5 px-3 rounded-xl border border-dashed border-[#0071e3] bg-blue-50/60 hover:bg-blue-50 text-[#0071e3] text-xs font-semibold transition mb-3">
+                <i class="fa-solid fa-pen mr-1"></i> Add Custom Amount
+            </button>
+
+            <div id="hkCustomAmtWrap" class="hidden mb-3">
+                <label class="block text-[11px] font-medium text-slate-600 mb-1">Enter Amount in ₹ (0 for Free)</label>
+                <input id="hkDmAmt" type="number" min="0" step="1" oninput="onDonateCustomInputChange()" placeholder="e.g. 0, 25, 150..." class="w-full px-3.5 py-2.5 bg-[#f5f5f7] border border-slate-200 rounded-xl text-xs font-semibold text-[#1d1d1f] focus:outline-none focus:ring-2 focus:ring-[#0071e3]">
+            </div>
+
+            <div class="bg-[#f5f5f7] border border-slate-200/70 rounded-xl p-3 text-[11px] text-slate-600 leading-relaxed mb-4">
+                <strong class="text-[#1d1d1f]">ശ്രദ്ധിക്കുക:</strong> ₹0 (Free) ആണെങ്കിൽ നേരിട്ട് ഡൗൺലോഡ്/ആക്സസ് ലഭിക്കും. ₹100-ൽ താഴെ ഡൊണേറ്റ് ചെയ്താൽ ഇമെയിൽ അയക്കില്ല — ഡൗൺലോഡ്/ആക്സസ് പേജിൽ നിന്ന് തന്നെ നേരിട്ട് എടുക്കാം. ₹100-ഉം അതിനുമുകളിലും ആണെങ്കിൽ ഇമെയിലിലും ആക്സസ് അയക്കും.
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+                <button type="button" onclick="closeDonateModal()" class="py-3 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-[#1d1d1f] transition">Cancel</button>
+                <button id="hkDmConfirmBtn" type="button" onclick="confirmDonateSelection()" class="apple-btn py-3 text-xs font-semibold shadow-sm">Continue</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Order Success Celebration Modal (With PDF Open/Download + Instant Product Access Dropdowns + Account Button) -->
     <div id="orderSuccessModal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden flex items-center justify-center p-4">
         <div class="bg-white max-w-md w-full p-6 rounded-3xl shadow-2xl text-center border border-slate-100 relative max-h-[90vh] overflow-y-auto">
@@ -451,7 +492,7 @@
                 <i class="fa-solid fa-circle-check"></i>
             </div>
             <h3 class="text-xl font-bold text-[#1d1d1f] mb-1">Order Confirmed! 🎉</h3>
-            <p class="text-xs text-slate-500 mb-4">Thank you for your purchase. We have sent your access links & login credentials to your email.</p>
+            <p id="orderSuccessSubtitle" class="text-xs text-slate-500 mb-4">Thank you for your purchase. We have sent your access links & login credentials to your email.</p>
             
             <div id="orderSuccessDetails" class="bg-[#f5f5f7] p-3.5 rounded-2xl text-xs text-left space-y-1.5 mb-3 border border-slate-200/60"></div>
 
@@ -545,7 +586,7 @@
                     <input type="text" id="checkoutName" placeholder="Enter your name" class="w-full px-3 py-2 bg-[#f5f5f7] border-0 rounded-xl focus:ring-1 focus:ring-[#0071e3]">
                 </div>
                 <div>
-                    <label class="block font-medium text-slate-600 mb-1">Email Address (Access details will be sent here)</label>
+                    <label class="block font-medium text-slate-600 mb-1">Email Address (Access & account details)</label>
                     <input type="email" id="checkoutEmail" required placeholder="yourname@email.com" class="w-full px-3 py-2 bg-[#f5f5f7] border-0 rounded-xl focus:ring-1 focus:ring-[#0071e3]">
                 </div>
                 <div>
@@ -592,8 +633,8 @@
                 <!-- Primary Pay Now Button -->
                 <button type="submit" id="payButton" class="w-full apple-btn py-3.5 font-semibold transition shadow-sm text-xs">Pay Now</button>
 
-                <!-- 12 Clickable Payment Option Logos -->
-                <div class="bg-[#f5f5f7] p-3 rounded-2xl border border-slate-200/60 space-y-2.5">
+                <!-- 12 Clickable Payment Option Logos (Hidden when Total is ₹0) -->
+                <div id="razorpayLogosBox" class="bg-[#f5f5f7] p-3 rounded-2xl border border-slate-200/60 space-y-2.5">
                     <div class="flex items-center justify-center gap-1.5 text-[11px] text-[#1d1d1f] font-semibold">
                         <i class="fa-solid fa-shield-halved text-[#34c759] text-sm"></i>
                         <span>100% Safe & Verified Razorpay Checkout</span>
@@ -816,6 +857,7 @@
         const BUNDLE_OF_THE_DAY_WEBP_URL = "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEj0R4UYqybJQH58zSX_5ndfDh_TCULvW5AiNtpammU0loD3ipZVFxZNOP-X5ImgmsctCv8BaFgd9mDu4vVeSaFb0rAzS1H-_NmyGcsJy7w_yqQIDoFHASvOlCx4mgcAlOe58XBJrs7dqBISr3GuwrSF7nrEc-pcIzlPZkOf3KEM9N2Ta0dL93JsrJC3BMMv/s1600/image_20261201_230049-24-40-24.webp";
 
         const OFFER_DISCOUNT_RATE = 0.08;
+        const DONATE_PRESET_AMOUNTS = [0, 10, 50, 100, 500, 1000];
         
         const storeDataFetchPromise = fetch(DATA_URL + "?t=" + Date.now())
             .then(res => res.json())
@@ -851,7 +893,56 @@
         let activeSuccessPdfUrl = "";
         let activeSuccessPdfFileName = "HADKART_Order_Access.pdf";
         let offerCountdownInterval = null;
-function createSeededRandom(seed) {
+
+        // Donate Modal State
+        let donatePendingProduct = null;
+        let donatePendingAction = 'add'; // 'add' | 'addAndOpenCart' | 'buy' | 'editCart'
+        let donateSelectedAmount = 0;
+
+        // --- VISIBILITY & PRICING MODE HELPERS ---
+        function isAccessibleProduct(p) {
+            if (!p) return false;
+            const st = String(p['Status'] || 'Active').trim().toLowerCase();
+            return st !== 'inactive' && st !== 'draft';
+        }
+
+        function isPublicCatalogProduct(p) {
+            if (!p) return false;
+            const st = String(p['Status'] || 'Active').trim().toLowerCase();
+            return st !== 'inactive' && st !== 'draft' && st !== 'unlisted';
+        }
+
+        function getPublicProducts() {
+            return (allProducts || []).filter(isPublicCatalogProduct);
+        }
+
+        function getPricingMode(p) {
+            return String((p && p['Pricing Mode']) || 'PAID').trim().toUpperCase();
+        }
+
+        function isDonateFlex(p) {
+            return getPricingMode(p) === 'DONATE_FLEX';
+        }
+
+        function isFreeDirect(p) {
+            return getPricingMode(p) === 'FREE_DIRECT';
+        }
+
+        function getDefaultDonateAmount(p) {
+            if (!p) return 0;
+            const raw = p['Default Donate'];
+            if (raw === undefined || raw === null || String(raw).trim() === '') return 0;
+            return Math.max(0, Math.floor(parsePrice(raw)));
+        }
+
+        function getCompactPriceLabel(p) {
+            if (isDonateFlex(p)) return 'Free';
+            const sale = parsePrice(p['Sale Price']);
+            if (isFreeDirect(p) || sale <= 0) return 'Free';
+            return `₹${sale.toLocaleString('en-IN')}`;
+        }
+
+        function createSeededRandom(seed) {
             let a = seed >>> 0;
             return function() {
                 a |= 0;
@@ -895,12 +986,13 @@ function createSeededRandom(seed) {
         }
 
         function getHourlyDealProduct() {
-            if (!allProducts || !allProducts.length) return null;
+            const pool = getPublicProducts().filter(p => !isDonateFlex(p) && !isFreeDirect(p) && parsePrice(p['Sale Price']) > 0);
+            if (!pool.length) return null;
             const currentHour = getHourKey();
             const hourSeed = hashStringToSeed("HOURLY_DEAL_" + currentHour);
             const rng = createSeededRandom(hourSeed);
-            const idx = Math.floor(rng() * allProducts.length);
-            const baseProd = allProducts[idx];
+            const idx = Math.floor(rng() * pool.length);
+            const baseProd = pool[idx];
             const normalSalePrice = parsePrice(baseProd['Sale Price']);
             const baseRegularPrice = parsePrice(baseProd['Regular Price']);
             const displayRegularPrice = baseRegularPrice > 0 ? baseRegularPrice : normalSalePrice;
@@ -918,12 +1010,13 @@ function createSeededRandom(seed) {
         }
 
         function getDailyBundleProduct() {
-            if (!allProducts || allProducts.length < 2) return null;
+            const pool = getPublicProducts().filter(p => !isDonateFlex(p) && !isFreeDirect(p) && parsePrice(p['Sale Price']) > 0);
+            if (pool.length < 2) return null;
             const currentDay = getDayKey();
             const daySeed = hashStringToSeed("DAILY_BUNDLE_" + currentDay);
             const rng = createSeededRandom(daySeed);
 
-            const ordered = [...allProducts].sort((a, b) => {
+            const ordered = [...pool].sort((a, b) => {
                 const orderA = Number(String(a['Display Order'] || 9999).replace(/[^0-9]/g, '')) || 9999;
                 const orderB = Number(String(b['Display Order'] || 9999).replace(/[^0-9]/g, '')) || 9999;
                 return orderB - orderA;
@@ -937,7 +1030,7 @@ function createSeededRandom(seed) {
             const p1 = candidatePool[firstIdx];
 
             const remaining = candidatePool.filter(item => String(item['Product ID']) !== String(p1['Product ID']));
-            const fallbackPool = remaining.length ? remaining : allProducts.filter(item => String(item['Product ID']) !== String(p1['Product ID']));
+            const fallbackPool = remaining.length ? remaining : pool.filter(item => String(item['Product ID']) !== String(p1['Product ID']));
             const p2 = fallbackPool[Math.floor(rng() * fallbackPool.length)];
 
             const p1SalePrice = parsePrice(p1['Sale Price']);
@@ -1048,7 +1141,7 @@ function createSeededRandom(seed) {
                 const now = new Date();
                 updateOfferCountdowns();
                 if (now.getMinutes() === 0 && now.getSeconds() === 0) {
-                    featuredProductsList = applyAlternatingShuffle(allProducts);
+                    featuredProductsList = applyAlternatingShuffle(getPublicProducts());
                     if (!document.getElementById('storeSection').classList.contains('hidden')) {
                         renderProducts();
                     }
@@ -1057,7 +1150,8 @@ function createSeededRandom(seed) {
         }
 
         function applyAlternatingShuffle(productsList) {
-            const sorted = [...productsList].sort((a, b) => {
+            const publicOnly = (productsList || []).filter(isPublicCatalogProduct);
+            const sorted = [...publicOnly].sort((a, b) => {
                 const orderA = Number(String(a['Display Order'] || 9999).replace(/[^0-9]/g, '')) || 9999;
                 const orderB = Number(String(b['Display Order'] || 9999).replace(/[^0-9]/g, '')) || 9999;
                 return orderA - orderB;
@@ -1390,8 +1484,8 @@ function createSeededRandom(seed) {
                 if (cached) {
                     const parsed = JSON.parse(cached);
                     if (parsed.products && parsed.products.length) {
-                        allProducts = parsed.products;
-                        featuredProductsList = applyAlternatingShuffle(allProducts);
+                        allProducts = parsed.products.filter(isAccessibleProduct);
+                        featuredProductsList = applyAlternatingShuffle(getPublicProducts());
                         allBanners = parsed.banners || [];
                         allAds = parsed.ads || []; 
                         if (parsed.coupons && parsed.coupons.length) allCoupons = parsed.coupons;
@@ -1454,10 +1548,10 @@ function createSeededRandom(seed) {
             
             storeDataFetchPromise.then(data => {
                 if (data && (data.status === "success" || data.products)) {
-                    const freshProducts = (data.products || []).filter(p => p['Product ID'] || p['Product Name']);
+                    const freshProducts = (data.products || []).filter(p => (p['Product ID'] || p['Product Name']) && isAccessibleProduct(p));
 
                     allProducts = freshProducts;
-                    featuredProductsList = applyAlternatingShuffle(allProducts);
+                    featuredProductsList = applyAlternatingShuffle(getPublicProducts());
                     allBanners = data.banners || [];
                     allAds = data.ads || []; 
                     if (Array.isArray(data.coupons)) allCoupons = data.coupons;
@@ -1800,7 +1894,7 @@ function createSeededRandom(seed) {
                 return;
             }
 
-            const matches = allProducts.filter(p => {
+            const matches = getPublicProducts().filter(p => {
                 const name = String(p['Product Name'] || '').toLowerCase();
                 const cat = String(p['Category'] || '').toLowerCase();
                 const tags = String(p['Tags'] || '').toLowerCase();
@@ -1814,7 +1908,7 @@ function createSeededRandom(seed) {
             }
 
             box.innerHTML = matches.map(p => {
-                const price = parsePrice(p['Sale Price']);
+                const priceLabel = getCompactPriceLabel(p);
                 const pid = p['Product ID'];
                 const img = optimizeImageUrl(getFirstImage(p), 150);
                 return `
@@ -1826,7 +1920,7 @@ function createSeededRandom(seed) {
                                 <div class="text-[10px] text-slate-400 truncate">${p['Product Type'] || 'Product'}</div>
                             </div>
                         </div>
-                        <span class="text-xs font-bold text-[#0071e3] shrink-0">₹${price.toLocaleString('en-IN')}</span>
+                        <span class="text-xs font-bold ${priceLabel === 'Free' ? 'text-[#34c759]' : 'text-[#0071e3]'} shrink-0">${priceLabel}</span>
                     </div>
                 `;
             }).join('');
@@ -1878,6 +1972,8 @@ function createSeededRandom(seed) {
             const descText = getDesc(p);
             const prodTags = getProductTagsArray(p);
             const hasVideo = (kind === 'normal') && getAllMediaUrls(p).some(u => isVideoUrl(u));
+            const donateFlex = (kind === 'normal') && isDonateFlex(p);
+            const freeDirect = (kind === 'normal') && (isFreeDirect(p) || (!donateFlex && salePrice <= 0));
 
             const cardContainer = document.createElement('div');
             cardContainer.className = kind === 'hourly'
@@ -1922,8 +2018,9 @@ function createSeededRandom(seed) {
                     </div>
                 `;
 
-            const priceAndTimerHtml = (kind === 'hourly' || kind === 'bundle')
-                ? `
+            let priceAndTimerHtml = '';
+            if (kind === 'hourly' || kind === 'bundle') {
+                priceAndTimerHtml = `
                     <div class="flex flex-wrap items-center gap-2 mb-1.5">
                         <span class="bg-blue-50 text-[#0071e3] border border-[#0071e3]/25 px-2.5 py-0.5 rounded-full text-base font-extrabold tracking-tight">₹${salePrice.toLocaleString('en-IN')}</span>
                         ${regPrice > salePrice ? `<span class="text-xs text-slate-400 line-through font-medium">₹${regPrice.toLocaleString('en-IN')}</span>` : ''}
@@ -1933,13 +2030,29 @@ function createSeededRandom(seed) {
                         <span>Ends in</span>
                         <span class="${kind === 'hourly' ? 'hourly-countdown-val' : 'bundle-countdown-val'} font-mono font-bold text-[#1d1d1f]">--:--</span>
                     </div>
-                `
-                : `
+                `;
+            } else if (donateFlex) {
+                priceAndTimerHtml = `
+                    <div class="flex flex-wrap items-baseline gap-1.5 mb-3">
+                        <span class="text-base font-bold text-[#34c759]">Free</span>
+                        <span class="text-[10.5px] font-medium text-slate-500">(Donate optional)</span>
+                    </div>
+                `;
+            } else if (freeDirect) {
+                priceAndTimerHtml = `
+                    <div class="flex items-baseline gap-2 mb-3">
+                        <span class="text-base font-bold text-[#34c759]">Free</span>
+                        ${regPrice > 0 ? `<span class="text-[11px] text-slate-400 line-through">₹${regPrice.toLocaleString('en-IN')}</span>` : ''}
+                    </div>
+                `;
+            } else {
+                priceAndTimerHtml = `
                     <div class="flex items-baseline gap-2 mb-3">
                         <span class="text-base font-bold text-[#1d1d1f]">₹${salePrice.toLocaleString('en-IN')}</span>
                         ${regPrice > salePrice ? `<span class="text-[11px] text-slate-400 line-through">₹${regPrice.toLocaleString('en-IN')}</span>` : ''}
                     </div>
                 `;
+            }
 
             cardContainer.innerHTML = `
                 ${mediaBlockHtml}
@@ -1964,7 +2077,7 @@ function createSeededRandom(seed) {
                                 <i class="fa-solid fa-bag-shopping text-[10px]"></i> Add to Bag
                             </button>
                             <button onclick="${buyActionHandler}" class="apple-btn py-2 text-[11px] font-semibold transition flex items-center justify-center">
-                                Buy Now
+                                ${donateFlex || freeDirect ? 'Get Now' : 'Buy Now'}
                             </button>
                         </div>
                     </div>
@@ -2035,9 +2148,10 @@ function createSeededRandom(seed) {
         function renderProducts(preserveCount = false) {
             isWishlistViewActive = false;
             const grid = document.getElementById('productsGrid');
-            const baseSource = (currentSort === "default" && featuredProductsList.length === allProducts.length)
+            const publicProducts = getPublicProducts();
+            const baseSource = (currentSort === "default" && featuredProductsList.length === publicProducts.length)
                 ? featuredProductsList
-                : allProducts;
+                : publicProducts;
 
             let filtered = baseSource.filter(p => {
                 const name = String(p['Product Name'] || '').toLowerCase();
@@ -2048,9 +2162,17 @@ function createSeededRandom(seed) {
             });
 
             if (currentSort === "low-high") {
-                filtered.sort((a, b) => parsePrice(a['Sale Price']) - parsePrice(b['Sale Price']));
+                filtered.sort((a, b) => {
+                    const pa = (isDonateFlex(a) || isFreeDirect(a)) ? 0 : parsePrice(a['Sale Price']);
+                    const pb = (isDonateFlex(b) || isFreeDirect(b)) ? 0 : parsePrice(b['Sale Price']);
+                    return pa - pb;
+                });
             } else if (currentSort === "high-low") {
-                filtered.sort((a, b) => parsePrice(b['Sale Price']) - parsePrice(a['Sale Price']));
+                filtered.sort((a, b) => {
+                    const pa = (isDonateFlex(a) || isFreeDirect(a)) ? 0 : parsePrice(a['Sale Price']);
+                    const pb = (isDonateFlex(b) || isFreeDirect(b)) ? 0 : parsePrice(b['Sale Price']);
+                    return pb - pa;
+                });
             }
 
             currentFilteredProducts = filtered;
@@ -2178,7 +2300,9 @@ function createSeededRandom(seed) {
             if (hourly && String(hourly['Product ID']) === String(id)) return hourly;
             const daily = getDailyBundleProduct();
             if (daily && String(daily['Product ID']) === String(id)) return daily;
-            return allProducts.find(p => String(p['Product ID']) === String(id)) || null;
+            // Supports both Active and Unlisted products via #product=ID
+            const match = allProducts.find(p => String(p['Product ID']) === String(id) && isAccessibleProduct(p));
+            return match || null;
         }
 
         function viewProductDetail(id, updateHash = true) {
@@ -2202,6 +2326,8 @@ function createSeededRandom(seed) {
             const badgeColor = getBadgeColorClass(product);
             const salePrice = parsePrice(product['Sale Price']);
             const regPrice = parsePrice(product['Regular Price']);
+            const donateFlex = !product._isHourlyDeal && !product._isDailyBundle && isDonateFlex(product);
+            const freeDirect = !product._isHourlyDeal && !product._isDailyBundle && (isFreeDirect(product) || (!donateFlex && salePrice <= 0));
             const imgUrl = optimizeImageUrl(getFirstImage(product), 800);
             const descText = getDesc(product) || 'No description available.';
             const prodTags = getProductTagsArray(product);
@@ -2209,9 +2335,9 @@ function createSeededRandom(seed) {
             currentDetailMediaIdx = 0;
 
             updateDynamicMetaTags(`${product['Product Name']} - hadkart`, descText.slice(0, 150), imgUrl);
-            trackStoreEvent('ViewContent', { content_ids: [resolvedId], content_name: product['Product Name'], value: salePrice, currency: 'INR' });
+            trackStoreEvent('ViewContent', { content_ids: [resolvedId], content_name: product['Product Name'], value: donateFlex ? 0 : salePrice, currency: 'INR' });
 
-            if (!product._isDailyBundle) {
+            if (!product._isDailyBundle && isPublicCatalogProduct(product)) {
                 recentlyViewed = recentlyViewed.filter(item => String(item['Product ID']) !== String(resolvedId));
                 recentlyViewed.unshift(product);
                 if (recentlyViewed.length > 10) recentlyViewed.pop();
@@ -2229,8 +2355,16 @@ function createSeededRandom(seed) {
             const waFloat = document.getElementById('floatingWaContainer');
             if (stickyBar) {
                 document.getElementById('stickyBarTitle').textContent = product['Product Name'];
-                document.getElementById('stickyBarPrice').textContent = `₹${salePrice.toLocaleString('en-IN')}`;
-                document.getElementById('stickyAddBagBtn').onclick = () => { addToCart(detailAddId); openCartModal(); };
+                const stickyPriceEl = document.getElementById('stickyBarPrice');
+                if (donateFlex) {
+                    stickyPriceEl.innerHTML = `<span class="text-[#34c759]">Free</span> <span class="text-[10px] font-medium text-slate-500">(Donate optional)</span>`;
+                } else if (freeDirect) {
+                    stickyPriceEl.innerHTML = `<span class="text-[#34c759]">Free</span>`;
+                } else {
+                    stickyPriceEl.textContent = `₹${salePrice.toLocaleString('en-IN')}`;
+                }
+                document.getElementById('stickyAddBagBtn').onclick = () => { addToCartAndOpenBag(detailAddId); };
+                document.getElementById('stickyBuyNowBtn').textContent = (donateFlex || freeDirect) ? 'Get Now' : 'Buy Now';
                 document.getElementById('stickyBuyNowBtn').onclick = () => { buyNow(detailAddId); };
                 stickyBar.classList.remove('hidden');
                 if (waFloat) { waFloat.classList.remove('bottom-6'); waFloat.classList.add('bottom-20'); }
@@ -2242,6 +2376,30 @@ function createSeededRandom(seed) {
                 : (product._isDailyBundle
                     ? `<div class="mb-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[#0071e3] bg-blue-50 px-3 py-1 rounded-full"><i class="fa-regular fa-clock"></i> Ends in <span class="bundle-countdown-val font-mono font-bold text-[#1d1d1f]">${getRemainingDayCountdownText()}</span></div>`
                     : '');
+
+            let detailPriceHtml = '';
+            if (donateFlex) {
+                detailPriceHtml = `
+                    <div class="my-3 flex flex-wrap items-baseline gap-2">
+                        <span class="text-2xl font-bold text-[#34c759]">Free</span>
+                        <span class="text-xs font-medium text-slate-500">(Donate optional — സപ്പോർട്ട് ചെയ്യണമെങ്കിൽ ചെയ്യാം)</span>
+                    </div>
+                `;
+            } else if (freeDirect) {
+                detailPriceHtml = `
+                    <div class="text-2xl font-bold text-[#34c759] my-3 flex items-baseline gap-2.5">
+                        <span>Free</span>
+                        ${regPrice > 0 ? `<span class="text-sm text-slate-400 line-through font-normal">₹${regPrice.toLocaleString('en-IN')}</span>` : ''}
+                    </div>
+                `;
+            } else {
+                detailPriceHtml = `
+                    <div class="text-2xl font-bold text-[#1d1d1f] my-3 flex items-baseline gap-2.5">
+                        <span class="${(product._isHourlyDeal || product._isDailyBundle) ? 'bg-blue-50 text-[#0071e3] border border-[#0071e3]/25 px-3 py-1 rounded-full' : ''}">₹${salePrice.toLocaleString('en-IN')}</span>
+                        ${regPrice > salePrice ? `<span class="text-sm text-slate-400 line-through font-normal">₹${regPrice.toLocaleString('en-IN')}</span>` : ''}
+                    </div>
+                `;
+            }
 
             document.getElementById('productDetailContent').innerHTML = `
                 <div class="flex flex-col">
@@ -2274,10 +2432,7 @@ function createSeededRandom(seed) {
                             ${product['Category'] ? `<span class="text-xs text-slate-400">• ${product['Category']}</span>` : ''}
                         </div>
                         <h2 class="text-2xl md:text-3xl font-semibold text-[#1d1d1f] mt-2 tracking-tight">${product['Product Name']}</h2>
-                        <div class="text-2xl font-bold text-[#1d1d1f] my-3 flex items-baseline gap-2.5">
-                            <span class="${(product._isHourlyDeal || product._isDailyBundle) ? 'bg-blue-50 text-[#0071e3] border border-[#0071e3]/25 px-3 py-1 rounded-full' : ''}">₹${salePrice.toLocaleString('en-IN')}</span>
-                            ${regPrice > salePrice ? `<span class="text-sm text-slate-400 line-through font-normal">₹${regPrice.toLocaleString('en-IN')}</span>` : ''}
-                        </div>
+                        ${detailPriceHtml}
                         ${timerBannerHtml}
                         <p class="text-slate-600 text-xs leading-relaxed mb-6 whitespace-pre-line">${descText}</p>
                         
@@ -2292,10 +2447,10 @@ function createSeededRandom(seed) {
                     </div>
                     <div class="space-y-3">
                         <div class="grid grid-cols-2 gap-3">
-                            <button onclick="addToCart('${detailAddId}'); openCartModal();" class="bg-[#e8e8ed] hover:bg-[#d2d2d7] text-[#1d1d1f] py-3.5 text-xs font-semibold rounded-full transition flex items-center justify-center gap-2">
+                            <button onclick="addToCartAndOpenBag('${detailAddId}')" class="bg-[#e8e8ed] hover:bg-[#d2d2d7] text-[#1d1d1f] py-3.5 text-xs font-semibold rounded-full transition flex items-center justify-center gap-2">
                                 <i class="fa-solid fa-bag-shopping"></i> Add to Bag
                             </button>
-                            <button onclick="buyNow('${detailAddId}')" class="apple-btn py-3.5 text-xs font-semibold shadow-md">Buy Now</button>
+                            <button onclick="buyNow('${detailAddId}')" class="apple-btn py-3.5 text-xs font-semibold shadow-md">${donateFlex || freeDirect ? 'Get Now' : 'Buy Now'}</button>
                         </div>
                     </div>
                 </div>
@@ -2308,14 +2463,15 @@ function createSeededRandom(seed) {
                 });
             }
 
+            const publicProducts = getPublicProducts();
             const currentTagsLower = prodTags.map(t => t.toLowerCase());
-            const tagMatched = allProducts.filter(p => {
+            const tagMatched = publicProducts.filter(p => {
                 if (String(p['Product ID']) === String(resolvedId)) return false;
                 const pTags = getProductTagsArray(p).map(t => t.toLowerCase());
                 return pTags.some(t => currentTagsLower.includes(t));
             });
-            const sameType = allProducts.filter(p => String(p['Product ID']) !== String(resolvedId) && !tagMatched.includes(p) && (p['Category'] === product['Category'] || p['Product Type'] === product['Product Type']));
-            const others = allProducts.filter(p => String(p['Product ID']) !== String(resolvedId) && !tagMatched.includes(p) && !sameType.includes(p));
+            const sameType = publicProducts.filter(p => String(p['Product ID']) !== String(resolvedId) && !tagMatched.includes(p) && (p['Category'] === product['Category'] || p['Product Type'] === product['Product Type']));
+            const others = publicProducts.filter(p => String(p['Product ID']) !== String(resolvedId) && !tagMatched.includes(p) && !sameType.includes(p));
             const combinedRelated = [...tagMatched, ...sameType, ...others].slice(0, 10);
 
             const relatedGrid = document.getElementById('relatedProductsGrid');
@@ -2323,7 +2479,7 @@ function createSeededRandom(seed) {
                 relatedGrid.innerHTML = `<p class="text-xs text-slate-400">No other products in store yet.</p>`;
             } else {
                 relatedGrid.innerHTML = combinedRelated.map(p => {
-                    const pSale = parsePrice(p['Sale Price']);
+                    const pPriceLabel = getCompactPriceLabel(p);
                     const pBadge = getBadgeText(p);
                     const pBadgeColor = getBadgeColorClass(p);
                     const pImg = optimizeImageUrl(getFirstImage(p), 300);
@@ -2335,7 +2491,7 @@ function createSeededRandom(seed) {
                             </div>
                             <div>
                                 <h4 class="font-semibold text-xs text-[#1d1d1f] line-clamp-1">${p['Product Name']}</h4>
-                                <div class="text-xs font-semibold text-[#0071e3] mt-1">₹${pSale.toLocaleString('en-IN')}</div>
+                                <div class="text-xs font-semibold ${pPriceLabel === 'Free' ? 'text-[#34c759]' : 'text-[#0071e3]'} mt-1">${pPriceLabel}${isDonateFlex(p) ? ' <span class="text-[9px] text-slate-400 font-normal">(Donate opt.)</span>' : ''}</div>
                             </div>
                         </div>
                     `;
@@ -2349,7 +2505,7 @@ function createSeededRandom(seed) {
         function renderRecentlyViewedSection() {
             const container = document.getElementById('recentlyViewedContainer');
             const grid = document.getElementById('recentlyViewedGrid');
-            const filteredRecent = recentlyViewed.filter(p => String(p['Product ID']) !== String(currentActiveProductId));
+            const filteredRecent = recentlyViewed.filter(p => String(p['Product ID']) !== String(currentActiveProductId) && isPublicCatalogProduct(p));
 
             if (!filteredRecent.length) {
                 container.classList.add('hidden');
@@ -2358,7 +2514,7 @@ function createSeededRandom(seed) {
 
             container.classList.remove('hidden');
             grid.innerHTML = filteredRecent.map(p => {
-                const pSale = parsePrice(p['Sale Price']);
+                const pPriceLabel = getCompactPriceLabel(p);
                 const pBadge = getBadgeText(p);
                 const pBadgeColor = getBadgeColorClass(p);
                 const pImg = optimizeImageUrl(getFirstImage(p), 300);
@@ -2371,14 +2527,14 @@ function createSeededRandom(seed) {
                         </div>
                         <div>
                             <h4 class="font-semibold text-xs text-[#1d1d1f] line-clamp-1">${p['Product Name']}</h4>
-                            <div class="text-xs font-semibold text-[#0071e3] mt-1">₹${pSale.toLocaleString('en-IN')}</div>
+                            <div class="text-xs font-semibold ${pPriceLabel === 'Free' ? 'text-[#34c759]' : 'text-[#0071e3]'} mt-1">${pPriceLabel}</div>
                         </div>
                         <div class="grid grid-cols-2 gap-1.5 mt-3 pt-2 border-t border-slate-100">
                             <button onclick="event.stopPropagation(); addToCart('${pId}')" class="bg-[#e8e8ed] hover:bg-[#d2d2d7] text-[#1d1d1f] py-1.5 rounded-full text-[10px] font-semibold transition flex items-center justify-center gap-1">
                                 <i class="fa-solid fa-bag-shopping text-[9px]"></i> Bag
                             </button>
                             <button onclick="event.stopPropagation(); buyNow('${pId}')" class="apple-btn py-1.5 text-[10px] font-semibold transition flex items-center justify-center">
-                                Buy
+                                ${isDonateFlex(p) || isFreeDirect(p) ? 'Get' : 'Buy'}
                             </button>
                         </div>
                     </div>
@@ -2417,7 +2573,7 @@ function createSeededRandom(seed) {
             searchQuery = "";
             updateActiveFilterBadge();
             const grid = document.getElementById('productsGrid');
-            const wishItems = allProducts.filter(p => wishlist.includes(p['Product ID']));
+            const wishItems = allProducts.filter(p => wishlist.includes(p['Product ID']) && isAccessibleProduct(p));
             showSection('store');
             if (!wishItems.length) {
                 grid.innerHTML = `<div class="col-span-full py-12 text-center text-slate-400 text-xs">Your wishlist is empty.</div>`;
@@ -2425,16 +2581,16 @@ function createSeededRandom(seed) {
                 return;
             }
             grid.innerHTML = wishItems.map(p => {
-                const salePrice = parsePrice(p['Sale Price']);
+                const priceLabel = getCompactPriceLabel(p);
                 const img = optimizeImageUrl(getFirstImage(p), 300);
                 return `
                     <div class="apple-card overflow-hidden flex flex-col justify-between p-4 bg-white">
                         <img src="${img}" onclick="viewProductDetail('${p['Product ID']}')" class="w-full aspect-square object-cover rounded-xl mb-3 cursor-pointer" loading="lazy">
                         <h3 class="font-semibold text-[#1d1d1f] text-xs line-clamp-1">${p['Product Name']}</h3>
-                        <div class="text-xs font-semibold text-[#1d1d1f] mt-1">₹${salePrice.toLocaleString('en-IN')}</div>
+                        <div class="text-xs font-semibold ${priceLabel === 'Free' ? 'text-[#34c759]' : 'text-[#1d1d1f]'} mt-1">${priceLabel}${isDonateFlex(p) ? ' <span class="text-[9.5px] text-slate-400 font-normal">(Donate optional)</span>' : ''}</div>
                         <div class="grid grid-cols-2 gap-2 mt-3">
                             <button onclick="addToCart('${p['Product ID']}')" class="bg-[#e8e8ed] hover:bg-[#d2d2d7] text-[#1d1d1f] py-1.5 rounded-full text-[11px] font-medium">Add to Bag</button>
-                            <button onclick="buyNow('${p['Product ID']}')" class="apple-btn py-1.5 text-[11px] font-medium">Buy Now</button>
+                            <button onclick="buyNow('${p['Product ID']}')" class="apple-btn py-1.5 text-[11px] font-medium">${isDonateFlex(p) || isFreeDirect(p) ? 'Get Now' : 'Buy Now'}</button>
                         </div>
                     </div>
                 `;
@@ -2449,9 +2605,145 @@ function createSeededRandom(seed) {
             });
         }
 
-        function addToCart(id) {
-            const product = findProductByAnyId(id);
-            if (!product) return;
+        // --- DONATE / PAY WHAT YOU WANT MODAL LOGIC ---
+        function highlightDonatePresetButton(amt) {
+            const btns = document.querySelectorAll('#hkDmPresets button');
+            btns.forEach(btn => {
+                const isActive = Number(btn.getAttribute('data-amt')) === amt;
+                if (isActive) {
+                    btn.className = "py-2.5 px-2 rounded-xl border-2 border-[#0071e3] bg-blue-50 text-xs font-bold text-[#0071e3] transition shadow-2xs";
+                } else {
+                    btn.className = "py-2.5 px-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-[#1d1d1f] hover:border-[#0071e3] transition";
+                }
+            });
+            updateDonateConfirmButtonLabel();
+        }
+
+        function updateDonateConfirmButtonLabel() {
+            const btn = document.getElementById('hkDmConfirmBtn');
+            if (!btn) return;
+            const customWrap = document.getElementById('hkCustomAmtWrap');
+            const isCustomOpen = customWrap && !customWrap.classList.contains('hidden');
+            const rawVal = isCustomOpen ? document.getElementById('hkDmAmt').value : donateSelectedAmount;
+            const amt = Math.max(0, Math.floor(Number(rawVal || 0)));
+
+            if (donatePendingAction === 'buy') {
+                btn.textContent = amt <= 0 ? 'Get Free Now (₹0)' : `Continue to Pay (₹${amt.toLocaleString('en-IN')})`;
+            } else if (donatePendingAction === 'editCart') {
+                btn.textContent = amt <= 0 ? 'Update to Free (₹0)' : `Update to ₹${amt.toLocaleString('en-IN')}`;
+            } else {
+                btn.textContent = amt <= 0 ? 'Add Free (₹0)' : `Add to Bag (₹${amt.toLocaleString('en-IN')})`;
+            }
+        }
+
+        function openDonateModal(product, actionMode = 'add', initialOverride = null) {
+            donatePendingProduct = { ...product };
+            donatePendingAction = actionMode;
+
+            const defAmt = initialOverride !== null ? Math.max(0, Math.floor(Number(initialOverride))) : getDefaultDonateAmount(product);
+            donateSelectedAmount = defAmt;
+
+            const titleEl = document.getElementById('hkDmTitle');
+            const amtInput = document.getElementById('hkDmAmt');
+            const customWrap = document.getElementById('hkCustomAmtWrap');
+            if (titleEl) titleEl.textContent = product['Product Name'] || 'Support this release?';
+            if (amtInput) amtInput.value = defAmt;
+
+            const isPreset = DONATE_PRESET_AMOUNTS.includes(defAmt);
+            if (customWrap) customWrap.classList.toggle('hidden', isPreset);
+            highlightDonatePresetButton(isPreset ? defAmt : -1);
+
+            document.getElementById('hkDonateModal').classList.remove('hidden');
+        }
+
+        function selectDonatePreset(val) {
+            donateSelectedAmount = val;
+            const amtInput = document.getElementById('hkDmAmt');
+            if (amtInput) amtInput.value = val;
+            document.getElementById('hkCustomAmtWrap').classList.add('hidden');
+            highlightDonatePresetButton(val);
+        }
+
+        function toggleDonateCustomInput() {
+            const wrap = document.getElementById('hkCustomAmtWrap');
+            const isCurrentlyHidden = wrap.classList.contains('hidden');
+            wrap.classList.toggle('hidden', !isCurrentlyHidden);
+            if (isCurrentlyHidden) {
+                highlightDonatePresetButton(-1);
+                const inp = document.getElementById('hkDmAmt');
+                if (inp) {
+                    inp.focus();
+                    inp.select();
+                }
+            }
+            updateDonateConfirmButtonLabel();
+        }
+
+        function onDonateCustomInputChange() {
+            const inp = document.getElementById('hkDmAmt');
+            const val = Math.max(0, Math.floor(Number((inp && inp.value) || 0)));
+            donateSelectedAmount = val;
+            updateDonateConfirmButtonLabel();
+        }
+
+        function closeDonateModal() {
+            donatePendingProduct = null;
+            document.getElementById('hkDonateModal').classList.add('hidden');
+        }
+
+        function confirmDonateSelection() {
+            if (!donatePendingProduct) return;
+            const customWrap = document.getElementById('hkCustomAmtWrap');
+            const isCustomOpen = customWrap && !customWrap.classList.contains('hidden');
+            const rawVal = isCustomOpen ? document.getElementById('hkDmAmt').value : donateSelectedAmount;
+            const chosenAmt = Math.max(0, Math.floor(Number(rawVal || 0)));
+
+            const productCopy = {
+                ...donatePendingProduct,
+                'Sale Price': chosenAmt,
+                _isDonateFlex: true,
+                _donateAmount: chosenAmt
+            };
+            const actionToRun = donatePendingAction;
+            closeDonateModal();
+
+            if (actionToRun === 'buy') {
+                cart = [{ ...productCopy, qty: 1 }];
+                saveCartToStorage();
+                updateCartUI();
+                proceedToCheckout();
+                return;
+            }
+
+            if (actionToRun === 'editCart') {
+                const targetId = String(productCopy['Product ID']);
+                const existing = cart.find(item => String(item['Product ID']) === targetId);
+                if (existing) {
+                    existing['Sale Price'] = chosenAmt;
+                    existing._isDonateFlex = true;
+                    existing._donateAmount = chosenAmt;
+                    saveCartToStorage();
+                    updateCartUI();
+                    if (!document.getElementById('checkoutModal').classList.contains('hidden')) {
+                        updateCheckoutFieldsAndRecommends();
+                    }
+                }
+                return;
+            }
+
+            addProductDirectToCart(productCopy);
+            if (actionToRun === 'addAndOpenCart') {
+                openCartModal();
+            }
+        }
+
+        function editCartDonateAmount(id) {
+            const existing = cart.find(item => String(item['Product ID']) === String(id));
+            if (!existing) return;
+            openDonateModal(existing, 'editCart', parsePrice(existing['Sale Price']));
+        }
+
+        function addProductDirectToCart(product) {
             const targetId = String(product['Product ID']);
             const existing = cart.find(item => String(item['Product ID']) === targetId);
             if (existing) {
@@ -2468,8 +2760,18 @@ function createSeededRandom(seed) {
                     existing._bundleDayKey = product._bundleDayKey;
                     existing._normalBundleSalePrice = product._normalBundleSalePrice;
                 }
+                if (product._isDonateFlex) {
+                    existing['Sale Price'] = product['Sale Price'];
+                    existing._isDonateFlex = true;
+                    existing._donateAmount = product._donateAmount;
+                    existing.qty = 1; // Keep single qty for donate flex digital item
+                }
             } else {
-                cart.push({ ...product, qty: 1 });
+                const itemToPush = { ...product, qty: 1 };
+                if (isFreeDirect(product)) {
+                    itemToPush['Sale Price'] = 0;
+                }
+                cart.push(itemToPush);
             }
             saveCartToStorage();
             updateCartUI();
@@ -2479,10 +2781,39 @@ function createSeededRandom(seed) {
             }
         }
 
+        function addToCart(id) {
+            const product = findProductByAnyId(id);
+            if (!product) return;
+            if (!product._isHourlyDeal && !product._isDailyBundle && isDonateFlex(product)) {
+                openDonateModal(product, 'add');
+                return;
+            }
+            addProductDirectToCart(product);
+        }
+
+        function addToCartAndOpenBag(id) {
+            const product = findProductByAnyId(id);
+            if (!product) return;
+            if (!product._isHourlyDeal && !product._isDailyBundle && isDonateFlex(product)) {
+                openDonateModal(product, 'addAndOpenCart');
+                return;
+            }
+            addProductDirectToCart(product);
+            openCartModal();
+        }
+
         function buyNow(id) {
             const product = findProductByAnyId(id);
             if (!product) return;
-            cart = [{ ...product, qty: 1 }];
+            if (!product._isHourlyDeal && !product._isDailyBundle && isDonateFlex(product)) {
+                openDonateModal(product, 'buy');
+                return;
+            }
+            const itemToBuy = { ...product, qty: 1 };
+            if (isFreeDirect(product)) {
+                itemToBuy['Sale Price'] = 0;
+            }
+            cart = [itemToBuy];
             saveCartToStorage();
             updateCartUI();
             proceedToCheckout();
@@ -2607,7 +2938,7 @@ function createSeededRandom(seed) {
             if (!isCartOpen && !isChkOpen) return;
 
             const cartItemIds = cart.map(i => String(i['Product ID']));
-            const availableRecs = allProducts
+            const availableRecs = getPublicProducts()
                 .filter(p => !cartItemIds.includes(String(p['Product ID'])))
                 .slice(0, MAX_RECOMMENDED_ADDONS);
 
@@ -2626,7 +2957,7 @@ function createSeededRandom(seed) {
 
             const baseUrl = window.location.origin + window.location.pathname;
             const cardsHtml = availableRecs.map(p => {
-                const price = parsePrice(p['Sale Price']);
+                const priceLabel = getCompactPriceLabel(p);
                 const pid = String(p['Product ID']).replace(/'/g, "\\'");
                 const rawPid = encodeURIComponent(String(p['Product ID']));
                 const productPageUrl = `${baseUrl}#product=${rawPid}`;
@@ -2639,7 +2970,7 @@ function createSeededRandom(seed) {
                             <div class="overflow-hidden flex-1">
                                 <h5 class="text-[11px] font-semibold text-[#1d1d1f] group-hover/rec:text-[#0071e3] group-hover/rec:underline truncate transition">${p['Product Name']}</h5>
                                 <div class="flex items-center justify-between gap-1 mt-0.5">
-                                    <span class="text-[10px] font-bold text-[#0071e3]">₹${price.toLocaleString('en-IN')}</span>
+                                    <span class="text-[10px] font-bold ${priceLabel === 'Free' ? 'text-[#34c759]' : 'text-[#0071e3]'}">${priceLabel}</span>
                                     <span class="text-[9px] text-slate-400 group-hover/rec:text-[#0071e3] shrink-0">View <i class="fa-solid fa-arrow-up-right-from-square text-[7px]"></i></span>
                                 </div>
                             </div>
@@ -2685,17 +3016,25 @@ function createSeededRandom(seed) {
                 const img = optimizeImageUrl(getFirstImage(item), 150);
                 const isActiveHourly = item._isHourlyDeal && item._hourlyKey === currentHour;
                 const isActiveBundle = item._isDailyBundle && item._bundleDayKey === currentDay;
+                const isFlex = item._isDonateFlex || isDonateFlex(item);
                 const cartTimerHtml = isActiveHourly
                     ? `<div class="text-[10px] font-semibold text-[#0071e3] mt-0.5 flex items-center gap-1"><i class="fa-regular fa-clock text-[9px]"></i> Ends in <span class="hourly-countdown-val font-mono font-bold text-[#1d1d1f]">${getRemainingHourCountdownText()}</span></div>`
                     : (isActiveBundle
                         ? `<div class="text-[10px] font-semibold text-[#0071e3] mt-0.5 flex items-center gap-1"><i class="fa-regular fa-clock text-[9px]"></i> Ends in <span class="bundle-countdown-val font-mono font-bold text-[#1d1d1f]">${getRemainingDayCountdownText()}</span></div>`
                         : '');
+                const priceDisplayHtml = isFlex
+                    ? `<div class="flex items-center gap-2 mt-0.5">
+                           <span class="${itemPrice <= 0 ? 'text-[#34c759] font-semibold' : 'text-slate-600 font-semibold'}">${itemPrice <= 0 ? 'Free (₹0)' : `₹${itemPrice.toLocaleString('en-IN')} (Support)`}</span>
+                           <button type="button" onclick="editCartDonateAmount('${item['Product ID']}')" class="text-[10px] text-[#0071e3] hover:underline font-semibold">Edit ₹</button>
+                       </div>`
+                    : `<div class="text-slate-500">${itemPrice <= 0 ? 'Free' : `₹${itemPrice.toLocaleString('en-IN')}`} x ${item.qty}</div>`;
+
                 return `
                     <div class="flex items-center justify-between gap-3 border-b border-slate-100 pb-3">
                         <img src="${img}" class="w-12 h-12 object-cover rounded-lg" loading="lazy">
                         <div class="flex-1">
                             <h4 class="font-semibold text-[#1d1d1f] line-clamp-1">${item['Product Name']}</h4>
-                            <div class="text-slate-500">₹${itemPrice.toLocaleString('en-IN')} x ${item.qty}</div>
+                            ${priceDisplayHtml}
                             ${cartTimerHtml}
                         </div>
                         <div class="flex items-center gap-2">
@@ -2749,11 +3088,17 @@ function createSeededRandom(seed) {
         function calculateCartTotal() {
             let subtotal = cart.reduce((sum, item) => sum + (parsePrice(item['Sale Price']) * item.qty), 0);
             let total = Math.max(0, subtotal - discountAmount);
-            document.getElementById('cartTotalPrice').textContent = `₹${total.toLocaleString('en-IN')}`;
+            document.getElementById('cartTotalPrice').textContent = total <= 0 ? 'Free (₹0)' : `₹${total.toLocaleString('en-IN')}`;
             const chkBadge = document.getElementById('checkoutTotalBadge');
-            if (chkBadge) chkBadge.textContent = `Total: ₹${total.toLocaleString('en-IN')}`;
+            if (chkBadge) chkBadge.textContent = total <= 0 ? 'Total: Free (₹0)' : `Total: ₹${total.toLocaleString('en-IN')}`;
             const payBtn = document.getElementById('payButton');
-            if (payBtn) payBtn.textContent = `Pay Now (₹${total.toLocaleString('en-IN')})`;
+            if (payBtn) {
+                payBtn.textContent = total <= 0 ? 'Get Free Access (₹0)' : `Pay Now (₹${total.toLocaleString('en-IN')})`;
+            }
+            const rzpLogos = document.getElementById('razorpayLogosBox');
+            if (rzpLogos) {
+                rzpLogos.classList.toggle('hidden', total <= 0);
+            }
         }
 
         function openCartModal() {
@@ -2831,8 +3176,11 @@ function createSeededRandom(seed) {
         function proceedToCheckout() {
             syncCartPromoExpirations();
             if (!cart.length) return;
-            
-            if (typeof Razorpay === 'undefined') {
+
+            let subtotal = cart.reduce((sum, item) => sum + (parsePrice(item['Sale Price']) * item.qty), 0);
+            let total = Math.max(0, subtotal - discountAmount);
+
+            if (total > 0 && typeof Razorpay === 'undefined') {
                 const script = document.createElement('script');
                 script.src = 'https://checkout.razorpay.com/v1/checkout.js';
                 script.async = true;
@@ -2859,11 +3207,6 @@ function createSeededRandom(seed) {
             if (e) e.preventDefault();
             syncCartPromoExpirations();
             const btn = document.getElementById('payButton');
-
-            if (typeof Razorpay === 'undefined') {
-                alert("Secure payment gateway is loading. Please click 'Pay Now' again in a few seconds.");
-                return;
-            }
 
             const hasPhysicalOrService = cart.some(item => {
                 const t = String(item['Product Type']).toLowerCase();
@@ -2902,12 +3245,14 @@ function createSeededRandom(seed) {
                 }
             });
 
+            // Free order (₹0): skip Razorpay completely and open instant access
             if (finalPaid <= 0) {
                 btn.disabled = true;
-                btn.textContent = "Processing Free Order...";
+                btn.textContent = "Activating Free Access...";
+                const freePrefix = appliedCouponCode ? "FREE-COUPON-" : "FREE-ORDER-";
                 await submitOrderBackend({
                     name, email, phone, address,
-                    paymentId: "FREE-COUPON-" + Date.now(),
+                    paymentId: freePrefix + Date.now(),
                     totalPaid: 0,
                     couponUsed: appliedCouponCode || "None",
                     discountAmount: discountAmount,
@@ -2915,6 +3260,11 @@ function createSeededRandom(seed) {
                 }, purchasedSnapshot);
                 btn.disabled = false;
                 calculateCartTotal();
+                return;
+            }
+
+            if (typeof Razorpay === 'undefined') {
+                alert("Secure payment gateway is loading. Please click 'Pay Now' again in a few seconds.");
                 return;
             }
 
@@ -3028,7 +3378,7 @@ function createSeededRandom(seed) {
             }
         }
 
-        function renderOrderSuccessPdfSection(pdfUrl, fileName) {
+        function renderOrderSuccessPdfSection(pdfUrl, fileName, emailSent = true) {
             const wrapper = document.getElementById('orderSuccessPdfWrapper');
             const badge = document.getElementById('orderSuccessPdfStatusBadge');
             const actionsEl = document.getElementById('orderSuccessPdfActions');
@@ -3054,10 +3404,12 @@ function createSeededRandom(seed) {
             } else {
                 activeSuccessPdfUrl = "";
                 badge.className = "text-[10px] font-semibold text-slate-500";
-                badge.textContent = "Sent via Email & Account";
+                badge.textContent = emailSent ? "Sent via Email & Account" : "Instant Access Below";
                 actionsEl.innerHTML = `
                     <div class="text-[11px] text-slate-600 bg-white/80 p-2.5 rounded-xl border border-slate-200/70">
-                        Your PDF has been dispatched to your email & WhatsApp. You can also view all product access details below or in <strong>My Account</strong>.
+                        ${emailSent
+                            ? 'Your PDF has been dispatched to your email. You can also view all product access details below or in <strong>My Account</strong>.'
+                            : 'Open your product access links directly below or anytime in <strong>My Account</strong>.'}
                     </div>
                 `;
             }
@@ -3080,7 +3432,7 @@ function createSeededRandom(seed) {
                     ? `<div class="whitespace-pre-line leading-relaxed text-[11px] text-slate-700">${formatMessageWithLinks(item.welcomeMessage)}</div>`
                     : (isLoading
                         ? `<div class="text-[11px] text-slate-500 flex items-center gap-2"><i class="fa-solid fa-spinner fa-spin text-[#0071e3]"></i> Loading your access link & instructions...</div>`
-                        : `<div class="text-[11px] text-slate-600">Your access link & instructions have been sent to your email. You can also access them anytime in <strong>My Account</strong>.</div>`);
+                        : `<div class="text-[11px] text-slate-600">You can access your product links anytime in <strong>My Account</strong>.</div>`);
 
                 return `
                     <div class="rounded-2xl border border-slate-200/80 overflow-hidden bg-white shadow-2xs">
@@ -3118,7 +3470,7 @@ function createSeededRandom(seed) {
             return expanded;
         }
 
-        async function syncOrderAccessAndAccount(email, password, orderId, fallbackItems, currentPdfUrl = "", currentPdfFileName = "HADKART_Order_Access.pdf") {
+        async function syncOrderAccessAndAccount(email, password, orderId, fallbackItems, currentPdfUrl = "", currentPdfFileName = "HADKART_Order_Access.pdf", emailSent = true) {
             try {
                 const res = await fetch(SCRIPT_URL, {
                     method: "POST",
@@ -3141,7 +3493,7 @@ function createSeededRandom(seed) {
                     }
 
                     if (!currentPdfUrl && matchedOrder && matchedOrder.pdfUrl) {
-                        renderOrderSuccessPdfSection(matchedOrder.pdfUrl, currentPdfFileName);
+                        renderOrderSuccessPdfSection(matchedOrder.pdfUrl, currentPdfFileName, emailSent);
                         triggerPdfDownloadAndNewTab(matchedOrder.pdfUrl, currentPdfFileName);
                     }
                     return;
@@ -3186,7 +3538,15 @@ function createSeededRandom(seed) {
                     trackStoreEvent('Purchase', { value: orderData.totalPaid, currency: 'INR' });
                     triggerConfettiCelebration();
 
+                    const emailSent = data.emailSent !== false;
                     lastSuccessCredentials = { email: orderData.email, password: data.password };
+
+                    const subtitleEl = document.getElementById('orderSuccessSubtitle');
+                    if (subtitleEl) {
+                        subtitleEl.textContent = emailSent
+                            ? "Thank you for your purchase. We have sent your access links & login credentials to your email."
+                            : "നിങ്ങളുടെ ആക്സസ് താഴെ റെഡിയാണ്! (₹100-ൽ താഴെയായതിനാൽ ഇമെയിൽ അയച്ചിട്ടില്ല — താഴെ നിന്ന് നേരിട്ട് ഡൗൺലോഡ് / ഓപ്പൺ ചെയ്യാം.)";
+                    }
 
                     const safeOrderSlug = String(data.orderId || 'Order').replace(/[^a-zA-Z0-9_-]/g, '_');
                     const pdfFileName = data.pdfFileName || (data.pdfInfo && data.pdfInfo.fileName) || `HADKART_${safeOrderSlug}_Access.pdf`;
@@ -3196,7 +3556,7 @@ function createSeededRandom(seed) {
                         triggerPdfDownloadAndNewTab(resolvedPdfUrl, pdfFileName);
                     }
 
-                    renderOrderSuccessPdfSection(resolvedPdfUrl, pdfFileName);
+                    renderOrderSuccessPdfSection(resolvedPdfUrl, pdfFileName, emailSent);
 
                     const detailsBox = document.getElementById('orderSuccessDetails');
                     if (detailsBox) {
@@ -3209,11 +3569,13 @@ function createSeededRandom(seed) {
 
                     const initialItems = (Array.isArray(data.items) && data.items.length > 0) ? data.items : purchasedSnapshot;
                     const needsRemoteAccessFetch = initialItems.some(it => !it.welcomeMessage);
-                    renderSuccessProductAccordions(initialItems, needsRemoteAccessFetch, []);
+                    // Auto-expand product access when email is skipped or single item so user sees Welcome Message links immediately
+                    const defaultExpanded = (!emailSent || initialItems.length === 1) ? initialItems.map((_, idx) => idx) : [];
+                    renderSuccessProductAccordions(initialItems, needsRemoteAccessFetch, defaultExpanded);
 
                     document.getElementById('orderSuccessModal').classList.remove('hidden');
 
-                    syncOrderAccessAndAccount(orderData.email, data.password, data.orderId, initialItems, resolvedPdfUrl, pdfFileName);
+                    syncOrderAccessAndAccount(orderData.email, data.password, data.orderId, initialItems, resolvedPdfUrl, pdfFileName, emailSent);
 
                     cart = [];
                     saveCartToStorage();
